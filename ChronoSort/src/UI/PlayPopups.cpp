@@ -116,7 +116,7 @@ namespace ChronoSort::UI {
 
         float line = 0.0f;
         if(score > 0) {
-            m_ui.Text(L"+" + std::to_wstring(score), hlslpp::float2(70.0f, line), 1.1f, Color::SrgbToLinear(hlslpp::float4(1.0f, 0.86f, 0.45f, 1.0f)),
+            m_ui.Text("+" + std::to_string(score), hlslpp::float2(70.0f, line), 1.1f, Color::SrgbToLinear(hlslpp::float4(1.0f, 0.86f, 0.45f, 1.0f)),
                       kLayerAnchored + 6, anchor);
             line += 36.0f;
         }
@@ -125,7 +125,7 @@ namespace ChronoSort::UI {
             line += 28.0f;
         }
         if(streak >= 2) {
-            m_ui.Text(Util::Format("popup.streak", {std::to_wstring(streak)}), hlslpp::float2(70.0f, line), 0.7f, Color::SrgbToLinear(hlslpp::float4(1.0f, 0.7f, 0.5f, 1.0f)),
+            m_ui.Text(Util::Format("popup.streak", {std::to_string(streak)}), hlslpp::float2(70.0f, line), 0.7f, Color::SrgbToLinear(hlslpp::float4(1.0f, 0.7f, 0.5f, 1.0f)),
                       kLayerAnchored + 6, anchor);
         }
 

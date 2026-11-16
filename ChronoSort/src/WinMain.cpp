@@ -20,7 +20,8 @@
 #include <Tsukino/EngineIntegration/EngineAPI.hpp>
 #include <Tsukino/EngineIntegration/EngineIntegration.hpp>
 
-#include <Windows.h>
+#include <SDL3/SDL_main.h>
+#include <SDL3/SDL_messagebox.h>
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
@@ -29,11 +30,20 @@
 #include <string>
 
 //----------------------------------------------------------------------------
-//! アプリケーションのエントリポイントです。
+//! アプリケーションのエントリポイントです（SDL_main.h が OS ごとの起動から呼ぶ）。
+//! @param  [in] argc 引数の数。
+//! @param  [in] argv 引数（UTF-8）。
 //! @return 終了コード。
 //----------------------------------------------------------------------------
-int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR lpCmdLine, _In_ int) {
-    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+int main(int argc, char* argv[]) {
+    // 起動引数を空白でつなぐ（以前の WinMain のコマンドライン文字列と同じ形で調べる）
+    std::string argument;
+    for(int i = 1; i < argc; ++i) {
+        if(!argument.empty()) {
+            argument += ' ';
+        }
+        argument += argv[i];
+    }
 
     // デバッガの外で起動したときも警告が見えるよう、ログをファイルにも出す
     Tsukino::Core::Log::SetLogFile("Logs/ChronoSort.log");
@@ -44,15 +54,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR lpCmdLine, _In
 
     // 「ChronoSort.exe cpubalance」なら、対戦 CPU の強さを測ってログへ出し、そのまま終わる（調整用）。
     // 時間がかかるので、窓を作る前に回す（窓が応答なしとして閉じられないように）
-    if(lpCmdLine != nullptr && std::string(lpCmdLine).find("cpubalance") != std::string::npos) {
+    if(argument.find("cpubalance") != std::string::npos) {
         ChronoSort::Rules::RulesTuning rules;
         Tsukino::IO::TryLoadJson(ChronoSort::Util::AssetPaths::Tuning("Rules"), "tuning", rules);
         ChronoSort::Rules::MeasureCpuBalance(rules, ChronoSort::Rules::LoadAllCards());
         return 0;
     }
 #endif
-
-    const std::string argument = (lpCmdLine != nullptr) ? lpCmdLine : "";
 
     // 表示言語を、窓より前に決める（描画の初期化に失敗したときの知らせも、その言語で出す）。
     // 「lang=en」「lang=ja」を付けると、保存した設定より優先する（確認用。設定を閉じると保存される）
@@ -73,7 +81,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR lpCmdLine, _In
     Tsukino::EngineIntegration::EngineIntegration engineIntegration;
     if(!engineIntegration.Initialize(1600, 900, "ChronoSort", Tsukino::Core::Window::WindowStyle::Default, deviceOptions)) {
         Tsukino::Core::Log::Error("Failed to initialize EngineIntegration.");
-        MessageBoxW(nullptr, ChronoSort::Util::Text("error.graphicsInit").c_str(), L"ChronoSort", MB_OK | MB_ICONERROR);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "ChronoSort", ChronoSort::Util::Text("error.graphicsInit").c_str(), nullptr);
         return EXIT_FAILURE;
     }
 

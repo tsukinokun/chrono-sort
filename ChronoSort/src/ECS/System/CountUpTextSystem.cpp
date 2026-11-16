@@ -32,7 +32,7 @@ namespace ChronoSort::ECS {
                 const long long value = static_cast<long long>(count.shown);
                 if(value != count.written) {
                     count.written = value;
-                    font.text     = std::to_wstring(value);
+                    font.text     = std::to_string(value);
                 }
             });
     }

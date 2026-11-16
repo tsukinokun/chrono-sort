@@ -50,9 +50,9 @@ namespace ChronoSort::Scene {
         m_sheet = m_ui->Paper(layout.Spec("sheet"));
         m_ui->SlideIn(m_sheet, hlslpp::float2(0.0f, 900.0f), 0.1f, 0.6f);
         m_ui->Text(Util::Text("credits.title"), hlslpp::float2(0.0f, -325.0f), 1.05f, UI::kInkColor, kLayerSheet + 1, m_sheet);
-        m_pageNo = m_ui->Text(L"", hlslpp::float2(0.0f, 335.0f), 0.5f, UI::kFadedInkColor, kLayerSheet + 1, m_sheet);
+        m_pageNo = m_ui->Text("", hlslpp::float2(0.0f, 335.0f), 0.5f, UI::kFadedInkColor, kLayerSheet + 1, m_sheet);
 
-        auto button = [&](const char* name, const std::wstring& text) {
+        auto button = [&](const char* name, const std::string& text) {
             const auto paper = UI::NoteButton(*m_ui, layout.Spec(name), text, 0.72f);
             m_ui->SlideIn(paper, hlslpp::float2(260.0f, 0.0f), 0.5f);
             return paper;
@@ -77,22 +77,22 @@ namespace ChronoSort::Scene {
         m_lines.push_back({Util::Text("credits.yearsNote"), false, true});
 
         if(!credits.audio.empty()) {
-            m_lines.push_back({L"", false});
+            m_lines.push_back({"", false});
             m_lines.push_back({Util::Text("credits.music"), true});
             for(const Util::CreditEntry& entry : credits.audio) {
-                m_lines.push_back({Util::Utf8ToWide(entry.title + "  ― " + entry.license)});
-                m_lines.push_back({Util::Format("credits.performer", {Util::Utf8ToWide(entry.artist), Util::Utf8ToWide(entry.file)}), false, true});
+                m_lines.push_back({std::string(entry.title + "  ― " + entry.license)});
+                m_lines.push_back({Util::Format("credits.performer", {std::string(entry.artist), std::string(entry.file)}), false, true});
             }
         }
 
-        m_lines.push_back({L"", false});
+        m_lines.push_back({"", false});
         m_lines.push_back({Util::Text("credits.cardArt"), true});
         for(const Util::CreditEntry& entry : credits.images) {
             // 絵の題名はカードの題名と同じなので、日本語以外ではカードの訳を使う
             const Util::CardText* text  = Util::FindCardText(entry.id);
             const std::string&    title = (text != nullptr && !text->title.empty()) ? text->title : entry.title;
-            m_lines.push_back({Util::Utf8ToWide(title + "  ― " + entry.license)});
-            m_lines.push_back({Util::Utf8ToWide(entry.artist + " / " + entry.file), false, true});
+            m_lines.push_back({std::string(title + "  ― " + entry.license)});
+            m_lines.push_back({std::string(entry.artist + " / " + entry.file), false, true});
         }
     }
 
@@ -125,7 +125,7 @@ namespace ChronoSort::Scene {
         if(direction != 0) {
             m_ui->SlideIn(m_page, hlslpp::float2(220.0f * static_cast<float>(direction), 0.0f), 0.0f, 0.35f);
         }
-        m_ui->SetText(m_pageNo, std::to_wstring(m_current + 1) + L" / " + std::to_wstring(m_pageCount));
+        m_ui->SetText(m_pageNo, std::to_string(m_current + 1) + " / " + std::to_string(m_pageCount));
     }
 
     //----------------------------------------------------------------------------

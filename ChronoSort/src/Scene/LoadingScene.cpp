@@ -67,7 +67,7 @@ namespace ChronoSort::Scene {
         const UI::PaperSpec note  = UI::PaperLayout(Util::AssetPaths::UILayout("Loading")).Spec("note");
         const auto          paper = m_ui->Paper(note);
         m_ui->Text(Util::Text("loading.message"), hlslpp::float2(0.0f, -36.0f), 0.85f, UI::kInkColor, note.sortOrder + 1, paper);
-        m_percent = m_ui->Text(L"0%", hlslpp::float2(222.0f, 30.0f), 0.5f, UI::kFadedInkColor, note.sortOrder + 1, paper);
+        m_percent = m_ui->Text("0%", hlslpp::float2(222.0f, 30.0f), 0.5f, UI::kFadedInkColor, note.sortOrder + 1, paper);
 
         // 墨の線は左端を基準に伸ばす（スプライトの左右の塗り）
         m_line = UI::InkLine(*m_ui, paper, "ink_line.png", hlslpp::float2(kLineWidth, 22.0f), note.sortOrder + 1, hlslpp::float4(1.0f, 1.0f, 1.0f, 1.0f), 0.0f);
@@ -104,7 +104,7 @@ namespace ChronoSort::Scene {
 
         Tsukino::ECS::Registry& registry = m_scene.GetRegistry();
         UI::SetInkLineFill(registry, m_line, m_shown);
-        m_ui->SetText(m_percent, std::to_wstring(static_cast<int>(std::round(m_shown * 100.0f))) + L"%");
+        m_ui->SetText(m_percent, std::to_string(static_cast<int>(std::round(m_shown * 100.0f))) + "%");
 
         const bool done = m_queue->IsFinished() && m_pendingUploads.empty();
         if(done && !m_leaving && m_elapsed >= kMinimumSeconds && m_shown > 0.98f) {

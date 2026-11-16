@@ -24,7 +24,7 @@ namespace ChronoSort::UI {
     //! @param  [in] labelScale  文字の大きさ。
     //! @param  [in] labelOffset 文字の位置（札の中心から）。
     //! @return 札（クリックは PaperUI::Clicked で受け取る）。
-    Tsukino::ECS::Entity NoteButton(PaperUI& ui, const PaperSpec& paper, const std::wstring& label, float labelScale,
+    Tsukino::ECS::Entity NoteButton(PaperUI& ui, const PaperSpec& paper, const std::string& label, float labelScale,
                                     const hlslpp::float2& labelOffset = hlslpp::float2(6.0f, 2.0f));
 
     //! 選択肢の組を作ります（この中の札から1つだけが選ばれる）。
@@ -35,7 +35,7 @@ namespace ChronoSort::UI {
     //! 選択肢の札1枚の作り方です。
     struct ChoiceSpec {
         PaperSpec      paper;                                          // 札の置き方
-        std::wstring   label;                                          // 文字
+        std::string   label;                                          // 文字
         float          labelScale    = 0.6f;                           // 文字の大きさ
         hlslpp::float2 labelOffset   = hlslpp::float2(4.0f, 2.0f);     // 文字の位置（札の中心から）
         int            value         = 0;                              // この札を選んだときの値

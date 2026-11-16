@@ -50,7 +50,7 @@ namespace ChronoSort::Scene {
         //! @param  [in] delay    滑り込む遅れ（秒）。
         //! @param  [in] fastener 留め具（"pin.png" か "tape.png"）。
         //! @return 作成した紙片。
-        Tsukino::ECS::Entity CreateMenuNote(const std::wstring& label, const std::wstring& note, const std::string& layout, float delay, const char* fastener);
+        Tsukino::ECS::Entity CreateMenuNote(const std::string& label, const std::string& note, const std::string& layout, float delay, const char* fastener);
 
         //! CPU 対戦の設定の紙を開きます。
         void OpenVersusSheet();
@@ -70,8 +70,8 @@ namespace ChronoSort::Scene {
         struct TabSpec {
             int          value = 0;    // 選んだときの値
             const char*  layout;       // 置き方（Title.json の名前）
-            std::wstring label;        // 表の文字
-            std::wstring note;         // 下に添える小さな文字（無ければ空）
+            std::string label;        // 表の文字
+            std::string note;         // 下に添える小さな文字（無ければ空）
         };
 
         //! しおりの段を作ります。

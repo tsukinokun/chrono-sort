@@ -41,29 +41,6 @@ namespace ChronoSort::UI {
         // 文字の高さの半分（scale 1 あたり。1 で 32px 相当の文字の、見える字面の高さの半分）。はみ出しの警告に使う
         constexpr float kHalfGlyphHeight = 13.0f;
 
-        //----------------------------------------------------------------------------
-        //! 警告に出すため、ワイド文字列を UTF-8 にします。
-        //! @param  [in] text ワイド文字列。
-        //! @return UTF-8 の文字列。
-        //----------------------------------------------------------------------------
-        std::string ToUtf8(const std::wstring& text) {
-            std::string out;
-            for(const wchar_t c : text) {
-                const auto u = static_cast<std::uint32_t>(c);
-                if(u < 0x80) {
-                    out += static_cast<char>(u);
-                } else if(u < 0x800) {
-                    out += static_cast<char>(0xC0 | (u >> 6));
-                    out += static_cast<char>(0x80 | (u & 0x3F));
-                } else {
-                    out += static_cast<char>(0xE0 | (u >> 12));
-                    out += static_cast<char>(0x80 | ((u >> 6) & 0x3F));
-                    out += static_cast<char>(0x80 | (u & 0x3F));
-                }
-            }
-            return out;
-        }
-
     }    // namespace
 
     //----------------------------------------------------------------------------
@@ -170,7 +147,7 @@ namespace ChronoSort::UI {
     //----------------------------------------------------------------------------
     //! 文字を置きます。
     //----------------------------------------------------------------------------
-    Tsukino::ECS::Entity PaperUI::Text(const std::wstring& text, const hlslpp::float2& position, float scale, const hlslpp::float4& color, int sortOrder,
+    Tsukino::ECS::Entity PaperUI::Text(const std::string& text, const hlslpp::float2& position, float scale, const hlslpp::float4& color, int sortOrder,
                                        Tsukino::ECS::Entity parent, bool centered, bool fitToPaper) {
         Tsukino::ECS::Registry& registry = m_scene.GetRegistry();
         Tsukino::ECS::Entity    entity   = m_scene.CreateEntity();
@@ -198,7 +175,7 @@ namespace ChronoSort::UI {
             const float y    = float(position.y);
             const float half = kHalfGlyphHeight * scale;
             if(width <= 0.0f || y - half < float(paper->safeMin.y) || y + half > float(paper->safeMax.y) || (!centered && x < float(paper->safeMin.x))) {
-                Tsukino::Core::Log::Warn("[UI] text overflows paper: \"" + ToUtf8(text) + "\" on " + paper->texture + " at (" + std::to_string(x) + ", " +
+                Tsukino::Core::Log::Warn("[UI] text overflows paper: \"" + text + "\" on " + paper->texture + " at (" + std::to_string(x) + ", " +
                                          std::to_string(y) + ") scale " + std::to_string(scale));
             }
 #endif
@@ -277,7 +254,7 @@ namespace ChronoSort::UI {
     //----------------------------------------------------------------------------
     //! 文字列を書き換えます。
     //----------------------------------------------------------------------------
-    void PaperUI::SetText(Tsukino::ECS::Entity entity, const std::wstring& text) {
+    void PaperUI::SetText(Tsukino::ECS::Entity entity, const std::string& text) {
         if(auto* font = m_scene.GetRegistry().try_get<BuiltIn::FontComponent>(entity)) {
             font->text = text;
         }

@@ -85,19 +85,19 @@ namespace ChronoSort::UI {
         //! @param  [in] label 名前。
         //! @param  [in] row   置き方の名前（Options.json。center.y が行の高さ）。
         //! @param  [in] value 書き換える設定の値。
-        void AddQualityChoice(const std::wstring& label, const std::string& row, int* value);
+        void AddQualityChoice(const std::string& label, const std::string& row, int* value);
 
         //! 言語の選択を作ります。選べないときは、タイトルで変えるよう注記だけ出します。
         //! @param  [in] label 名前。
         //! @param  [in] row   置き方の名前（Options.json。center.y が行の高さ）。
-        void AddLanguageChoice(const std::wstring& label, const std::string& row);
+        void AddLanguageChoice(const std::string& label, const std::string& row);
 
         //! スライダーを1本作ります。
         //! @param  [in] label   名前。
         //! @param  [in] row     置き方の名前（Options.json。center.y が行の高さ）。
         //! @param  [in] value   書き換える設定の値。
         //! @param  [in] preview 動かしたときに試し鳴りするか。
-        void AddSlider(const std::wstring& label, const std::string& row, float* value, bool preview);
+        void AddSlider(const std::string& label, const std::string& row, float* value, bool preview);
 
         //! 札2枚の切り替えを1つ作ります。
         //! @param  [in] label 名前。
@@ -105,8 +105,8 @@ namespace ChronoSort::UI {
         //! @param  [in] first 1枚目の札の文字と、選んだときの値。
         //! @param  [in] second 2枚目の札の文字と、選んだときの値。
         //! @param  [in] value 書き換える設定の値。
-        void AddToggle(const std::wstring& label, const std::string& row, const std::pair<std::wstring, bool>& first,
-                       const std::pair<std::wstring, bool>& second, bool* value);
+        void AddToggle(const std::string& label, const std::string& row, const std::pair<std::string, bool>& first,
+                       const std::pair<std::string, bool>& second, bool* value);
 
         Tsukino::ECS::Scene&                       m_scene;           // UI を作るシーン
         Tsukino::EngineIntegration::EngineContext& m_context;         // 入力（Esc で閉じる）

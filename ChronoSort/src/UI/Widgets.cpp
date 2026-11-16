@@ -24,7 +24,7 @@ namespace ChronoSort::UI {
     //----------------------------------------------------------------------------
     //! 文字を書いた札のボタンを作ります。
     //----------------------------------------------------------------------------
-    Tsukino::ECS::Entity NoteButton(PaperUI& ui, const PaperSpec& paper, const std::wstring& label, float labelScale, const hlslpp::float2& labelOffset) {
+    Tsukino::ECS::Entity NoteButton(PaperUI& ui, const PaperSpec& paper, const std::string& label, float labelScale, const hlslpp::float2& labelOffset) {
         const Tsukino::ECS::Entity button = ui.Paper(paper);
         ui.Text(label, labelOffset, labelScale, kInkColor, paper.sortOrder + 1, button);
         ui.MakeButton(button);

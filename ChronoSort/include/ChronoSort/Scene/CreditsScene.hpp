@@ -35,7 +35,7 @@ namespace ChronoSort::Scene {
 
         //! 1行分の表示内容です。
         struct Line {
-            std::wstring text;           // 文字列
+            std::string text;           // 文字列
             bool         heading = false;    // 見出しか
             bool         faded   = false;    // 補足（薄墨）か
         };

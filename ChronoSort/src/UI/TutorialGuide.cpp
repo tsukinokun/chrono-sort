@@ -92,11 +92,11 @@ namespace ChronoSort::UI {
 
         m_ui.Text(Util::Text("tutorial.title"), hlslpp::float2(0.0f, -222.0f), 1.15f, kInkColor, layer, m_sheet);
         const float x    = -380.0f;
-        auto        item = [&](const std::wstring& mark, const std::wstring& text, float y) {
+        auto        item = [&](const std::string& mark, const std::string& text, float y) {
             m_ui.Text(mark, hlslpp::float2(x, y), 0.66f, kSealRedColor, layer, m_sheet, false);
             m_ui.Text(text, hlslpp::float2(x + 44.0f, y), 0.62f, kInkColor, layer, m_sheet, false);
         };
-        auto note = [&](const std::wstring& text, float y) { m_ui.Text(text, hlslpp::float2(x + 44.0f, y), 0.48f, kFadedInkColor, layer, m_sheet, false); };
+        auto note = [&](const std::string& text, float y) { m_ui.Text(text, hlslpp::float2(x + 44.0f, y), 0.48f, kFadedInkColor, layer, m_sheet, false); };
 
         item(Util::Text("tutorial.mark1"), Util::Text("tutorial.item1"), -142.0f);
         note(Util::Text("tutorial.note1"), -104.0f);

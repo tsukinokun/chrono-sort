@@ -37,9 +37,9 @@ namespace ChronoSort::Rules {
                 }
             }
             // 分類は11種しかないので、文字列の表で引く。年号は西暦の値から作る
-            card.category  = Util::WideToUtf8(Util::Text("category." + card.category));
-            card.yearLabel = Util::WideToUtf8(card.year < 0 ? Util::Format("card.yearBC", {std::to_wstring(-card.year)})
-                                                            : Util::Format("card.year", {std::to_wstring(card.year)}));
+            card.category  = std::string(Util::Text("category." + card.category));
+            card.yearLabel = std::string(card.year < 0 ? Util::Format("card.yearBC", {std::to_string(-card.year)})
+                                                            : Util::Format("card.year", {std::to_string(card.year)}));
         }
     }    // namespace
 
@@ -85,7 +85,7 @@ namespace ChronoSort::Rules {
     //----------------------------------------------------------------------------
     //! 範囲の表示名を返します。
     //----------------------------------------------------------------------------
-    std::wstring RangeName(CardRange range) {
+    std::string RangeName(CardRange range) {
         return Util::Text(std::string("range.") + RangeKey(range));
     }
 
@@ -119,7 +119,7 @@ namespace ChronoSort::Rules {
     //----------------------------------------------------------------------------
     //! 難易度の表示名を返します。
     //----------------------------------------------------------------------------
-    std::wstring DifficultyName(CardDifficulty difficulty) {
+    std::string DifficultyName(CardDifficulty difficulty) {
         return Util::Text(std::string("difficulty.") + DifficultyKey(difficulty));
     }
 
@@ -139,7 +139,7 @@ namespace ChronoSort::Rules {
     //----------------------------------------------------------------------------
     //! 出題の範囲と難易度の表示名を返します。
     //----------------------------------------------------------------------------
-    std::wstring ProblemSetName(CardRange range, CardDifficulty difficulty) {
+    std::string ProblemSetName(CardRange range, CardDifficulty difficulty) {
         // むずかしいは全部のカードなので、難易度を分ける前と同じく範囲の名前だけにする
         if(difficulty == CardDifficulty::Hard) {
             return RangeName(range);

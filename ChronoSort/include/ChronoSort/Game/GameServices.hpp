@@ -52,7 +52,7 @@ namespace ChronoSort::Game {
         //! 音量の設定を、エンジンと SoundBank に反映します。
         void ApplyOptions();
 
-        //! 設定を Saves/Options.json に書き込みます。
+        //! 設定を ユーザー用のフォルダの Options.json に書き込みます。
         void StoreOptions() const;
 
         //! 記録を返します（起動時に1回読む。書き換えたら StoreSave で保存する）。
@@ -61,7 +61,7 @@ namespace ChronoSort::Game {
         //!         （それぞれが読んで書き戻すと、後から書いた方が先の変更を消してしまうため）
         SaveData& Save() { return m_save; }
 
-        //! 記録を Saves/ChronoSort.json に書き込みます。
+        //! 記録を ユーザー用のフォルダの ChronoSort.json に書き込みます。
         void StoreSave() const;
 
     private:

@@ -79,7 +79,7 @@ namespace ChronoSort::UI {
         //! @param  [in] centered  中央揃えにするなら true（false は左揃え）。
         //! @param  [in] fitToPaper 紙の内側に収めるなら true。紙の外に添える文字（見出しの札・席の横の枚数など）は false。
         //! @return 作成したエンティティ。
-        Tsukino::ECS::Entity Text(const std::wstring& text, const hlslpp::float2& position, float scale, const hlslpp::float4& color, int sortOrder,
+        Tsukino::ECS::Entity Text(const std::string& text, const hlslpp::float2& position, float scale, const hlslpp::float4& color, int sortOrder,
                                   Tsukino::ECS::Entity parent = entt::null, bool centered = true, bool fitToPaper = true);
 
         //! 紙片をボタンにします（ホバーで持ち上がり、押すと沈み、クリックで弾み、重なると "ui.hover" の音が鳴る）。
@@ -122,7 +122,7 @@ namespace ChronoSort::UI {
         //! 文字列を書き換えます。
         //! @param  [in] entity 文字のエンティティ。
         //! @param  [in] text   新しい文字列。
-        void SetText(Tsukino::ECS::Entity entity, const std::wstring& text);
+        void SetText(Tsukino::ECS::Entity entity, const std::string& text);
 
         //! スプライトのテクスチャを差し替えます。
         //! @param  [in] entity  紙片。

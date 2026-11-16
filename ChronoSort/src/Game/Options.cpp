@@ -3,31 +3,32 @@
 //! @brief  設定の読み書きの実装
 //----------------------------------------------------------------------------
 #include <ChronoSort/Game/Options.hpp>
+#include <ChronoSort/Game/UserFiles.hpp>
 
+#include <Tsukino/Core/IO/FileSystem.hpp>
 #include <Tsukino/Core/Log.hpp>
 
 #include <cereal/archives/json.hpp>
 
 #include <algorithm>
-#include <filesystem>
-#include <fstream>
+#include <sstream>
 
 namespace ChronoSort::Game {
 
     namespace {
-        constexpr const char* kOptionsDirectory = "Saves";
-        constexpr const char* kOptionsPath      = "Saves/Options.json";
+        constexpr const char* kOptionsFileName = "Options.json";
     }    // namespace
 
     //----------------------------------------------------------------------------
     //! 設定を読み込みます。
     //----------------------------------------------------------------------------
     Options LoadOptions() {
-        Options       options;
-        std::ifstream is(kOptionsPath);
-        if(!is) {
+        Options                   options;
+        const Tsukino::Core::Path path = UserFilePath(kOptionsFileName);
+        if(!Tsukino::IO::FileSystem::Exists(path)) {
             return options;
         }
+        std::istringstream is(Tsukino::IO::FileSystem::ReadText(path));
         try {
             cereal::JSONInputArchive archive(is);
             archive(cereal::make_nvp("options", options));
@@ -43,15 +44,14 @@ namespace ChronoSort::Game {
     //! 設定を書き込みます。
     //----------------------------------------------------------------------------
     void StoreOptions(const Options& options) {
-        std::error_code error;
-        std::filesystem::create_directories(kOptionsDirectory, error);
-        std::ofstream os(kOptionsPath);
-        if(!os) {
-            Tsukino::Core::Log::Warn("Failed to write options.");
-            return;
+        std::ostringstream os;
+        {
+            cereal::JSONOutputArchive archive(os);
+            archive(cereal::make_nvp("options", options));
         }
-        cereal::JSONOutputArchive archive(os);
-        archive(cereal::make_nvp("options", options));
+        if(!Tsukino::IO::FileSystem::WriteText(UserFilePath(kOptionsFileName), os.str())) {
+            Tsukino::Core::Log::Warn("Failed to write options.");
+        }
     }
 
     //----------------------------------------------------------------------------

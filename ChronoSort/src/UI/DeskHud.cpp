@@ -40,8 +40,8 @@ namespace ChronoSort::UI {
         constexpr size_t kDeckWarnCount = 5;    // 山札がこの枚数以下で札を弾ませる
 
         //! 数字を全角にせず、そのままワイド文字列にします。
-        std::wstring Number(long long value) {
-            return std::to_wstring(value);
+        std::string Number(long long value) {
+            return std::to_string(value);
         }
 
         //! 一瞬弾んでは休む、を繰り返させます（警告や催促に使う）。
@@ -107,7 +107,7 @@ namespace ChronoSort::UI {
             m_ui.SlideIn(tag, hlslpp::float2(-260.0f, 0.0f), 0.2f);
 
             m_seal     = m_ui.Paper(m_layout.Spec("seal"));
-            m_sealText = m_ui.Text(L"0", hlslpp::float2(0.0f, -2.0f), 1.15f, kParchmentColor, kLayerDesk + 3, m_seal);
+            m_sealText = m_ui.Text("0", hlslpp::float2(0.0f, -2.0f), 1.15f, kParchmentColor, kLayerDesk + 3, m_seal);
             if(solo) {
                 m_scene.GetRegistry().AddComponent<ECS::CountUpTextComponent>(m_sealText);
             }
@@ -134,7 +134,7 @@ namespace ChronoSort::UI {
         // 山札の札（山札の 3D の近くにピンで留める）
         {
             m_deckTag  = m_ui.Paper(m_layout.Spec("deckTag"));
-            m_deckText = m_ui.Text(Util::Format("hud.deck", {L"0"}), hlslpp::float2(10.0f, 2.0f), 0.62f, kInkColor, kLayerDesk + 1, m_deckTag);
+            m_deckText = m_ui.Text(Util::Format("hud.deck", {"0"}), hlslpp::float2(10.0f, 2.0f), 0.62f, kInkColor, kLayerDesk + 1, m_deckTag);
 
             PaperSpec pin = m_layout.Spec("deckPin");
             pin.parent    = m_deckTag;
@@ -184,7 +184,7 @@ namespace ChronoSort::UI {
                 m_ui.Text(Util::Text(players[i].name), hlslpp::float2(0.0f, 33.0f), 0.42f, kInkColor, kLayerAnchored + 2, tag);
                 // 手札の枚数は、席のカードと反対の側に出す（3人のときは、横に出すと隣の席にかかるので額の上）
                 const hlslpp::float2 countAt = crowded ? hlslpp::float2(0.0f, seat.seatCountAbove) : hlslpp::float2(side * seat.seatCountSide, 0.0f);
-                m_handCounts.push_back(m_ui.Text(L"", countAt, 0.46f, kParchmentColor, kLayerAnchored + 2, tag, true, false));
+                m_handCounts.push_back(m_ui.Text("", countAt, 0.46f, kParchmentColor, kLayerAnchored + 2, tag, true, false));
             }
             m_playerTags.push_back(tag);
         }
@@ -361,7 +361,7 @@ namespace ChronoSort::UI {
     //----------------------------------------------------------------------------
     //! 通知の帯を滑り込ませ、少し置いてから抜きます。
     //----------------------------------------------------------------------------
-    void DeskHud::ShowBanner(const std::wstring& text, bool big) {
+    void DeskHud::ShowBanner(const std::string& text, bool big) {
         // 帯は毎回少しずつ位置と傾きをずらす
         PaperSpec spec    = m_layout.Spec(big ? "bannerBig" : "banner");
         spec.center       = spec.center + hlslpp::float2(m_ui.Jitter() * 30.0f, 0.0f);
@@ -397,7 +397,7 @@ namespace ChronoSort::UI {
             if(m_streakTag == entt::null) {
                 const PaperSpec spec = m_layout.Spec("streakTag");
                 m_streakTag          = m_ui.Paper(spec);
-                m_streakText         = m_ui.Text(L"", hlslpp::float2(6.0f, 2.0f), 0.6f, kSealRedColor, spec.sortOrder + 1, m_streakTag);
+                m_streakText         = m_ui.Text("", hlslpp::float2(6.0f, 2.0f), 0.6f, kSealRedColor, spec.sortOrder + 1, m_streakTag);
                 m_ui.SlideIn(m_streakTag, hlslpp::float2(-200.0f, 0.0f));
             }
             m_ui.SetText(m_streakText, Util::Format("hud.streak", {Number(result.streak)}));

@@ -33,7 +33,7 @@ namespace ChronoSort::UI {
         m_ui.Text(Util::Text("pause.title"), hlslpp::float2(0.0f, -118.0f), 0.95f, kInkColor, sheet.sortOrder + 1, m_sheet);
 
         // 札は高さも傾きも少しずつずらす（Data/UI/GameHud.json）
-        auto button = [&](const char* name, const std::wstring& text) {
+        auto button = [&](const char* name, const std::string& text) {
             PaperSpec spec = m_layout.Spec(name);
             spec.parent    = m_sheet;
             return NoteButton(m_ui, spec, text, 0.72f);

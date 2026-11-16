@@ -64,20 +64,20 @@ namespace ChronoSort::UI {
         const int layer = sheet.sortOrder + 1;
         m_ui.Text(Util::Text("result.title"), hlslpp::float2(0.0f, -205.0f), 1.5f, kInkColor, layer, m_sheet);
 
-        std::wstring rank;
+        std::string rank;
         if(solo) {
             const int placed = players[0].correctCount;
             m_ui.Text(Util::Text("result.score"), hlslpp::float2(-240.0f, -110.0f), 0.8f, kFadedInkColor, layer, m_sheet, false);
-            const auto score = m_ui.Text(L"0", hlslpp::float2(-60.0f, -110.0f), 1.3f, kInkColor, layer, m_sheet, false);
+            const auto score = m_ui.Text("0", hlslpp::float2(-60.0f, -110.0f), 1.3f, kInkColor, layer, m_sheet, false);
             auto&      count = registry.AddComponent<ECS::CountUpTextComponent>(score);
             count.target     = static_cast<float>(m_match.Score());
             count.delay      = kCountUpDelay;
             count.duration   = kCountUpSeconds;
 
             m_ui.Text(Util::Text("result.placed"), hlslpp::float2(-240.0f, -40.0f), 0.7f, kFadedInkColor, layer, m_sheet, false);
-            m_ui.Text(Util::Format("result.cards", {std::to_wstring(placed)}), hlslpp::float2(-20.0f, -40.0f), 0.9f, kInkColor, layer, m_sheet, false);
+            m_ui.Text(Util::Format("result.cards", {std::to_string(placed)}), hlslpp::float2(-20.0f, -40.0f), 0.9f, kInkColor, layer, m_sheet, false);
             m_ui.Text(Util::Text("result.bestStreak"), hlslpp::float2(-240.0f, 20.0f), 0.7f, kFadedInkColor, layer, m_sheet, false);
-            m_ui.Text(Util::Format("result.streak", {std::to_wstring(m_match.BestStreak())}), hlslpp::float2(-20.0f, 20.0f), 0.9f, kInkColor, layer, m_sheet, false);
+            m_ui.Text(Util::Format("result.streak", {std::to_string(m_match.BestStreak())}), hlslpp::float2(-20.0f, 20.0f), 0.9f, kInkColor, layer, m_sheet, false);
             if(m_newRecord) {
                 const auto       badge = m_ui.Text(Util::Text("result.newRecord"), hlslpp::float2(-150.0f, -152.0f), 0.8f, kSealRedColor, layer + 1, m_sheet);
                 BuiltIn::UITween blink;
@@ -90,7 +90,7 @@ namespace ChronoSort::UI {
                 blink.tag      = Tag(TweenTag::NewRecordBlink);
                 BuiltIn::UITweenUtility::Play(registry, badge, blink);
             }
-            rank = Util::Utf8ToWide(Rules::SoloRank(m_match));
+            rank = std::string(Rules::SoloRank(m_match));
         } else {
             const size_t winner = m_match.Winner();
             m_ui.Text(Util::Text("result.winner"), hlslpp::float2(-240.0f, -110.0f), 0.8f, kFadedInkColor, layer, m_sheet, false);
@@ -98,7 +98,7 @@ namespace ChronoSort::UI {
             for(size_t i = 0; i < players.size(); ++i) {
                 const float y = -40.0f + static_cast<float>(i) * 40.0f;
                 m_ui.Text(Util::Text(players[i].name), hlslpp::float2(-240.0f, y), 0.62f, kFadedInkColor, layer, m_sheet, false);
-                m_ui.Text(Util::Format("result.correct", {std::to_wstring(players[i].correctCount)}), hlslpp::float2(-20.0f, y), 0.62f, kInkColor, layer, m_sheet, false);
+                m_ui.Text(Util::Format("result.correct", {std::to_string(players[i].correctCount)}), hlslpp::float2(-20.0f, y), 0.62f, kInkColor, layer, m_sheet, false);
             }
             rank = Util::Text(winner == 0 ? "result.win" : "result.lose");
         }
@@ -132,7 +132,7 @@ namespace ChronoSort::UI {
         }
 
         // ボタン：ピンで留めたメモ紙。わざと高さも傾きも揃えない
-        auto makeButton = [&](const char* name, const std::wstring& label) {
+        auto makeButton = [&](const char* name, const std::string& label) {
             PaperSpec spec    = m_layout.Spec(name);
             spec.parent       = m_sheet;
             const auto button = NoteButton(m_ui, spec, label, 0.75f, hlslpp::float2(8.0f, 2.0f));

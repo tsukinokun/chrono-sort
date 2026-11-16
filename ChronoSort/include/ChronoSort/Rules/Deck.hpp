@@ -51,7 +51,7 @@ namespace ChronoSort::Rules {
     //! 範囲の表示名（今の言語。「日本史」「世界史」「通史」）を返します。
     //! @param  [in] range 出題の範囲。
     //! @return 表示名。
-    std::wstring RangeName(CardRange range);
+    std::string RangeName(CardRange range);
 
     //! 保存用のキーから範囲を返します。知らないキーは通史として扱います。
     //! @param  [in] key キー。
@@ -66,7 +66,7 @@ namespace ChronoSort::Rules {
     //! 難易度の表示名（今の言語。「やさしい」「ふつう」「むずかしい」）を返します。
     //! @param  [in] difficulty 出題の難易度。
     //! @return 表示名。
-    std::wstring DifficultyName(CardDifficulty difficulty);
+    std::string DifficultyName(CardDifficulty difficulty);
 
     //! 保存用のキーから難易度を返します。知らないキーはむずかしい（全部）として扱います。
     //! @param  [in] key キー。
@@ -77,7 +77,7 @@ namespace ChronoSort::Rules {
     //! @param  [in] range      出題の範囲。
     //! @param  [in] difficulty 出題の難易度。
     //! @return 表示名。
-    std::wstring ProblemSetName(CardRange range, CardDifficulty difficulty);
+    std::string ProblemSetName(CardRange range, CardDifficulty difficulty);
 
     //! 山札です。末尾を山の一番上として扱います。
     class Deck {

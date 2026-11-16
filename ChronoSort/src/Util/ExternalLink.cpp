@@ -4,11 +4,9 @@
 //----------------------------------------------------------------------------
 #include <ChronoSort/Util/ExternalLink.hpp>
 
-#include <ChronoSort/Util/TextUtil.hpp>
-
 #include <Tsukino/Core/Log.hpp>
 
-#include <shellapi.h>
+#include <SDL3/SDL_misc.h>
 
 namespace ChronoSort::Util {
 
@@ -51,11 +49,9 @@ namespace ChronoSort::Util {
     //! URL を既定のブラウザで開きます。
     //----------------------------------------------------------------------------
     void OpenInBrowser(const std::string& url) {
-        const std::wstring wide   = Utf8ToWide(url);
-        const auto         result = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", wide.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
-        // 32 以下は失敗（ShellExecute の決まり）
-        if(result <= 32) {
-            Tsukino::Core::Log::Warn("Failed to open " + url + " (" + std::to_string(result) + ")");
+        // どの OS でも、その OS の既定のブラウザで開く
+        if(!SDL_OpenURL(url.c_str())) {
+            Tsukino::Core::Log::Warn("Failed to open " + url + " (" + SDL_GetError() + ")");
         }
     }
 

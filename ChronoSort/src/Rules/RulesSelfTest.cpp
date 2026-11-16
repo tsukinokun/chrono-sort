@@ -238,8 +238,13 @@ namespace ChronoSort::Rules {
         //! @return 使ってよい字だけなら true。
         //----------------------------------------------------------------------------
         bool IsLatinText(const std::string& text) {
-            const std::wstring wide = Util::Utf8ToWide(text);
-            return std::all_of(wide.begin(), wide.end(), [](wchar_t c) { return c >= 0x20 && c < 0x100; });
+            for(size_t index = 0; index < text.size();) {
+                const char32_t c = Tsukino::Core::Utf8::DecodeNext(text, index);
+                if(c < 0x20 || c >= 0x100) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         //----------------------------------------------------------------------------
@@ -283,7 +288,7 @@ namespace ChronoSort::Rules {
                     }
                     continue;
                 }
-                if(Util::WrapText(Util::Utf8ToWide(it->second.caption), kCaptionCharsPerLine).size() > kCaptionMaxLines) {
+                if(Util::WrapText(std::string(it->second.caption), kCaptionCharsPerLine).size() > kCaptionMaxLines) {
                     if(++tooLong <= 5) {
                         Tsukino::Core::Log::Warn("[RulesSelfTest] english caption too long: " + card.id);
                     }
@@ -380,16 +385,16 @@ namespace ChronoSort::Rules {
             Check(100 <= easy && easy < normal && normal < hard, "difficulty widens the deck", passed);
         }
         Check(std::all_of(allCards.begin(), allCards.end(), [](const CardData& c) { return !c.caption.empty() && !c.wiki.empty(); }), "every card has a caption and an article", passed);
-        Check(std::all_of(allCards.begin(), allCards.end(), [](const CardData& c) { return Util::WrapText(Util::Utf8ToWide(c.caption), kCaptionCharsPerLine).size() <= kCaptionMaxLines; }),
+        Check(std::all_of(allCards.begin(), allCards.end(), [](const CardData& c) { return Util::WrapText(std::string(c.caption), kCaptionCharsPerLine).size() <= kCaptionMaxLines; }),
               "every caption fits the zoom sheet", passed);
-        Check(Util::WrapText(L"あいう。えお", 3) == std::vector<std::wstring>{L"あいう。", L"えお"}, "wrap hangs punctuation", passed);
-        Check(Util::WrapText(L"あい「うえ", 3) == std::vector<std::wstring>{L"あい", L"「うえ"}, "wrap keeps an opening bracket with its text", passed);
-        Check(Util::WrapText(L"あい1234", 3) == std::vector<std::wstring>{L"あい", L"1234"}, "wrap keeps a number whole", passed);
+        Check(Util::WrapText("あいう。えお", 3) == std::vector<std::string>{"あいう。", "えお"}, "wrap hangs punctuation", passed);
+        Check(Util::WrapText("あい「うえ", 3) == std::vector<std::string>{"あい", "「うえ"}, "wrap keeps an opening bracket with its text", passed);
+        Check(Util::WrapText("あい1234", 3) == std::vector<std::string>{"あい", "1234"}, "wrap keeps a number whole", passed);
         Check(Util::WikipediaUrl("大和 (戦艦)") == "https://ja.wikipedia.org/wiki/%E5%A4%A7%E5%92%8C_%28%E6%88%A6%E8%89%A6%29", "article url is percent encoded", passed);
         Check(DifficultyFromKey(DifficultyKey(CardDifficulty::Easy)) == CardDifficulty::Easy && DifficultyFromKey("unknown") == CardDifficulty::Hard,
               "difficulty key round trip", passed);
-        Check(Util::WrapText(L"the quick brown fox", 5) == std::vector<std::wstring>{L"the quick", L"brown fox"}, "wrap breaks english at spaces", passed);
-        Check(Util::WrapText(L"abcdefghijkl", 3) == std::vector<std::wstring>{L"abcdef", L"ghijkl"}, "wrap cuts a word longer than a line", passed);
+        Check(Util::WrapText("the quick brown fox", 5) == std::vector<std::string>{"the quick", "brown fox"}, "wrap breaks english at spaces", passed);
+        Check(Util::WrapText("abcdefghijkl", 3) == std::vector<std::string>{"abcdef", "ghijkl"}, "wrap cuts a word longer than a line", passed);
 
         TestLocalization(allCards, passed);
 

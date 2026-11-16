@@ -60,7 +60,7 @@ namespace ChronoSort::UI {
         //! 通知の帯を滑り込ませ、少し置いてから抜きます。
         //! @param  [in] text 文字列。
         //! @param  [in] big  大きく出すなら true。
-        void ShowBanner(const std::wstring& text, bool big);
+        void ShowBanner(const std::string& text, bool big);
 
         //! 1枚の判定が終わったときの表示（操作説明を片付ける・封蝋を弾ませる・連続正解の札）。
         //! @param  [in] player プレイヤー番号。

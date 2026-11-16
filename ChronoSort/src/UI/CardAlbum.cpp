@@ -41,7 +41,7 @@ namespace ChronoSort::UI {
         constexpr float kZoomCreditY  = 92.0f;                               // 絵の出典の1行目の高さ（説明文の行数によらず揃える）
 
         //! 行方の短い言い方です。
-        const std::wstring& FateLabel(Rules::CardFate fate) {
+        const std::string& FateLabel(Rules::CardFate fate) {
             switch(fate) {
             case Rules::CardFate::Placed:
                 return Util::Text("album.fatePlaced");
@@ -50,7 +50,7 @@ namespace ChronoSort::UI {
             case Rules::CardFate::InHand:
                 return Util::Text("album.fateInHand");
             }
-            return L"";
+            return "";
         }
 
         //! 行方の文字の色です。
@@ -94,11 +94,11 @@ namespace ChronoSort::UI {
         const PaperSpec sheet = m_layout.Spec("albumSheet");
         m_sheet               = m_ui.Paper(sheet);
         m_ui.SlideIn(m_sheet, hlslpp::float2(0.0f, -kReferenceHeight), 0.0f, 0.55f);
-        m_ui.Text(Util::Format("album.title", {std::to_wstring(m_cards.size())}), hlslpp::float2(0.0f, -338.0f), 0.85f, kInkColor,
+        m_ui.Text(Util::Format("album.title", {std::to_string(m_cards.size())}), hlslpp::float2(0.0f, -338.0f), 0.85f, kInkColor,
                   sheet.sortOrder + 1, m_sheet);
-        m_pageNo = m_ui.Text(L"", hlslpp::float2(0.0f, 334.0f), 0.5f, kFadedInkColor, sheet.sortOrder + 1, m_sheet);
+        m_pageNo = m_ui.Text("", hlslpp::float2(0.0f, 334.0f), 0.5f, kFadedInkColor, sheet.sortOrder + 1, m_sheet);
 
-        auto button = [&](const char* name, const std::wstring& label) {
+        auto button = [&](const char* name, const std::string& label) {
             PaperSpec spec = m_layout.Spec(name);
             spec.parent    = m_sheet;
             return NoteButton(m_ui, spec, label, 0.62f);
@@ -232,7 +232,7 @@ namespace ChronoSort::UI {
         if(direction != 0) {
             m_ui.SlideIn(m_page, hlslpp::float2(260.0f * static_cast<float>(direction), 0.0f), 0.0f, 0.35f);
         }
-        m_ui.SetText(m_pageNo, std::to_wstring(m_current + 1) + L" / " + std::to_wstring(m_pageCount));
+        m_ui.SetText(m_pageNo, std::to_string(m_current + 1) + " / " + std::to_string(m_pageCount));
     }
 
     //----------------------------------------------------------------------------
@@ -269,25 +269,25 @@ namespace ChronoSort::UI {
 
         // 右側に、カードの中身と説明と絵の出典を書く
         float y    = -205.0f;
-        auto  line = [&](const std::wstring& text, float scale, const hlslpp::float4& color, float advance) {
+        auto  line = [&](const std::string& text, float scale, const hlslpp::float4& color, float advance) {
             m_ui.Text(text, hlslpp::float2(kZoomTextX, y), scale, color, layer, m_zoom, false);
             y += advance;
         };
-        line(Util::Utf8ToWide(card.title), 0.85f, kInkColor, 56.0f);
-        line(Util::Utf8ToWide(card.yearLabel), 0.8f, kInkColor, 50.0f);
-        line(Util::Format("album.regionCategory", {Util::Text(card.region == "JP" ? "region.JP" : "region.WORLD"), Util::Utf8ToWide(card.category)}), 0.5f, kFadedInkColor, 34.0f);
+        line(std::string(card.title), 0.85f, kInkColor, 56.0f);
+        line(std::string(card.yearLabel), 0.8f, kInkColor, 50.0f);
+        line(Util::Format("album.regionCategory", {Util::Text(card.region == "JP" ? "region.JP" : "region.WORLD"), std::string(card.category)}), 0.5f, kFadedInkColor, 34.0f);
         line(Util::Format("album.fate", {FateLabel(fate)}), 0.5f, FateColor(fate), 46.0f);
 
         y = kZoomCaptionY;
-        for(const std::wstring& text : Util::WrapText(Util::Utf8ToWide(card.caption), Rules::kCaptionCharsPerLine)) {
+        for(const std::string& text : Util::WrapText(std::string(card.caption), Rules::kCaptionCharsPerLine)) {
             line(text, 0.5f, kInkColor, kZoomCaptionStep);
         }
 
         y = kZoomCreditY;
         if(const Util::CreditEntry* credit = m_credits.FindImage(card.id)) {
-            line(Util::Format("album.artist", {Util::Utf8ToWide(credit->artist)}), 0.4f, kFadedInkColor, 28.0f);
-            line(Util::Utf8ToWide(credit->license), 0.36f, kFadedInkColor, 26.0f);
-            line(Util::Utf8ToWide(credit->file), 0.34f, kFadedInkColor, 26.0f);
+            line(Util::Format("album.artist", {std::string(credit->artist)}), 0.4f, kFadedInkColor, 28.0f);
+            line(std::string(credit->license), 0.36f, kFadedInkColor, 26.0f);
+            line(std::string(credit->file), 0.34f, kFadedInkColor, 26.0f);
         }
 
         PaperSpec back = m_layout.Spec("zoomBack");

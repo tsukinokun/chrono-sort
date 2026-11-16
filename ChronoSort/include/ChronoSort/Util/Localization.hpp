@@ -49,13 +49,13 @@ namespace ChronoSort::Util {
     //! キーの文字列を今の言語で返します。無ければ日本語、それも無ければキーそのものを返します。
     //! @param  [in] key キー（"options.title" など）。
     //! @return 文字列。
-    const std::wstring& Text(std::string_view key);
+    const std::string& Text(std::string_view key);
 
     //! キーの文字列の {0} {1} … を args で置き換えて返します。
     //! @param  [in] key  キー。
     //! @param  [in] args 置き換える文字列（{0} から順に）。
     //! @return 文字列。
-    std::wstring Format(std::string_view key, std::initializer_list<std::wstring> args);
+    std::string Format(std::string_view key, std::initializer_list<std::string> args);
 
     //! 今の言語でのカードの訳を返します。日本語のとき、または訳が無いときは nullptr。
     //! @param  [in] id カードの id。

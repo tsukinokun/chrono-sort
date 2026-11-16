@@ -3,19 +3,19 @@
 //! @brief  記録の保存の実装
 //----------------------------------------------------------------------------
 #include <ChronoSort/Game/SaveData.hpp>
+#include <ChronoSort/Game/UserFiles.hpp>
 
+#include <Tsukino/Core/IO/FileSystem.hpp>
 #include <Tsukino/Core/Log.hpp>
 
 #include <cereal/archives/json.hpp>
 
-#include <filesystem>
-#include <fstream>
+#include <sstream>
 
 namespace ChronoSort::Game {
 
     namespace {
-        constexpr const char* kSaveDirectory = "Saves";
-        constexpr const char* kSavePath      = "Saves/ChronoSort.json";
+        constexpr const char* kSaveFileName = "ChronoSort.json";
 
         //! 範囲を分ける前（version 1）の記録の形です。読み込みにだけ使います。
         struct LegacySaveData {
@@ -40,10 +40,11 @@ namespace ChronoSort::Game {
         //----------------------------------------------------------------------------
         template <class T>
         bool TryRead(T& out) {
-            std::ifstream is(kSavePath);
-            if(!is) {
+            const Tsukino::Core::Path path = UserFilePath(kSaveFileName);
+            if(!Tsukino::IO::FileSystem::Exists(path)) {
                 return false;
             }
+            std::istringstream is(Tsukino::IO::FileSystem::ReadText(path));
             try {
                 cereal::JSONInputArchive archive(is);
                 archive(cereal::make_nvp("save", out));
@@ -59,7 +60,7 @@ namespace ChronoSort::Game {
     //----------------------------------------------------------------------------
     SaveData LoadSaveData() {
         SaveData data;
-        if(!std::filesystem::exists(kSavePath)) {
+        if(!Tsukino::IO::FileSystem::Exists(UserFilePath(kSaveFileName))) {
             return data;
         }
         if(TryRead(data)) {
@@ -89,15 +90,14 @@ namespace ChronoSort::Game {
     //! 記録を書き込みます。
     //----------------------------------------------------------------------------
     void StoreSaveData(const SaveData& data) {
-        std::error_code error;
-        std::filesystem::create_directories(kSaveDirectory, error);
-        std::ofstream os(kSavePath);
-        if(!os) {
-            Tsukino::Core::Log::Warn("Failed to write save data.");
-            return;
+        std::ostringstream os;
+        {
+            cereal::JSONOutputArchive archive(os);
+            archive(cereal::make_nvp("save", data));
         }
-        cereal::JSONOutputArchive archive(os);
-        archive(cereal::make_nvp("save", data));
+        if(!Tsukino::IO::FileSystem::WriteText(UserFilePath(kSaveFileName), os.str())) {
+            Tsukino::Core::Log::Warn("Failed to write save data.");
+        }
     }
 
 }    // namespace ChronoSort::Game

@@ -24,10 +24,10 @@ namespace ChronoSort::Util {
         //! 読み込んだ表です。
         struct Tables {
             Language                                      current = Language::Japanese;    // 今の言語
-            std::unordered_map<std::string, std::wstring> text;                            // 今の言語の文字列
-            std::unordered_map<std::string, std::wstring> fallback;                        // 日本語の文字列（足りないキーの代わり）
+            std::unordered_map<std::string, std::string> text;                            // 今の言語の文字列
+            std::unordered_map<std::string, std::string> fallback;                        // 日本語の文字列（足りないキーの代わり）
             std::unordered_map<std::string, CardText>     cards;                           // 今の言語のカードの訳
-            std::unordered_map<std::string, std::wstring> missing;                         // 表に無かったキー（キーそのものを返すために持つ）
+            std::unordered_map<std::string, std::string> missing;                         // 表に無かったキー（キーそのものを返すために持つ）
         };
 
         //----------------------------------------------------------------------------
@@ -135,11 +135,11 @@ namespace ChronoSort::Util {
         tables.missing.clear();
 
         for(const auto& [key, value] : ReadTextTable(Language::Japanese)) {
-            tables.fallback.emplace(key, Utf8ToWide(value));
+            tables.fallback.emplace(key, value);
         }
         if(language != Language::Japanese) {
             for(const auto& [key, value] : ReadTextTable(language)) {
-                tables.text.emplace(key, Utf8ToWide(value));
+                tables.text.emplace(key, value);
             }
             for(auto& [id, text] : ReadCardTable(language)) {
                 tables.cards.emplace(id, std::move(text));
@@ -158,7 +158,7 @@ namespace ChronoSort::Util {
     //----------------------------------------------------------------------------
     //! キーの文字列を今の言語で返します。
     //----------------------------------------------------------------------------
-    const std::wstring& Text(std::string_view key) {
+    const std::string& Text(std::string_view key) {
         Tables&           tables = GetTables();
         const std::string name(key);
         if(auto it = tables.text.find(name); it != tables.text.end()) {
@@ -168,7 +168,7 @@ namespace ChronoSort::Util {
             return it->second;
         }
         // 表に無いキーは、気づけるようにキーそのものを出す（警告は1回だけ）
-        auto [it, inserted] = tables.missing.emplace(name, Utf8ToWide(name));
+        auto [it, inserted] = tables.missing.emplace(name, name);
         if(inserted) {
             Tsukino::Core::Log::Warn("[Text] missing key: " + name);
         }
@@ -178,12 +178,12 @@ namespace ChronoSort::Util {
     //----------------------------------------------------------------------------
     //! キーの文字列の {0} {1} … を置き換えて返します。
     //----------------------------------------------------------------------------
-    std::wstring Format(std::string_view key, std::initializer_list<std::wstring> args) {
-        std::wstring text = Text(key);
+    std::string Format(std::string_view key, std::initializer_list<std::string> args) {
+        std::string text = Text(key);
         size_t       index = 0;
-        for(const std::wstring& arg : args) {
-            const std::wstring mark = L"{" + std::to_wstring(index++) + L"}";
-            for(size_t at = text.find(mark); at != std::wstring::npos; at = text.find(mark, at + arg.size())) {
+        for(const std::string& arg : args) {
+            const std::string mark = "{" + std::to_string(index++) + "}";
+            for(size_t at = text.find(mark); at != std::string::npos; at = text.find(mark, at + arg.size())) {
                 text.replace(at, mark.size(), arg);
             }
         }

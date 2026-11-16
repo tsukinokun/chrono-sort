@@ -1,7 +1,7 @@
 //----------------------------------------------------------------------------
 //! @file   Options.hpp
 //! @brief  設定（音量・演出の速さ・画面の揺れ・画質・表示言語）
-//! @detail Saves/Options.json に保存します。記録（SaveData）とは別のファイルなので、
+//! @detail ユーザー用のフォルダの Options.json に保存します。記録（SaveData）とは別のファイルなので、
 //!         設定の項目を増やしても記録の読み込みに影響しません。
 //!         値は起動時に GameServices が1回だけ読み、Services().Settings() で全シーンが共有します。
 //----------------------------------------------------------------------------
@@ -57,11 +57,11 @@ namespace ChronoSort::Game {
         }
     };
 
-    //! Saves/Options.json から設定を読み込みます。無ければ・読めなければ初期値を返します。
+    //! ユーザー用のフォルダの Options.json から設定を読み込みます。無ければ・読めなければ初期値を返します。
     //! @return 設定。
     Options LoadOptions();
 
-    //! 設定を Saves/Options.json に書き込みます。
+    //! 設定を ユーザー用のフォルダの Options.json に書き込みます。
     //! @param  [in] options 設定。
     void StoreOptions(const Options& options);
 

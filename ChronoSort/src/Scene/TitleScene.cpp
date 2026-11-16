@@ -64,19 +64,19 @@ namespace ChronoSort::Scene {
         // メニュー（あえて高さも傾きも揃えない）
         m_solo     = CreateMenuNote(Util::Text("title.solo"), Util::Text("title.soloNote"), "solo", 0.7f, "pin.png");
         m_versus   = CreateMenuNote(Util::Text("title.versus"), Util::Text("title.versusNote"), "versus", 0.85f, "tape.png");
-        m_credits  = CreateMenuNote(Util::Text("title.credits"), L"", "credits", 1.0f, "pin.png");
-        m_quit     = CreateMenuNote(Util::Text("title.quit"), L"", "quit", 1.1f, "tape.png");
-        m_settings = CreateMenuNote(Util::Text("title.options"), L"", "settings", 1.05f, "pin.png");
+        m_credits  = CreateMenuNote(Util::Text("title.credits"), "", "credits", 1.0f, "pin.png");
+        m_quit     = CreateMenuNote(Util::Text("title.quit"), "", "quit", 1.1f, "tape.png");
+        m_settings = CreateMenuNote(Util::Text("title.options"), "", "settings", 1.05f, "pin.png");
         m_options  = std::make_unique<UI::OptionsSheet>(m_scene, *context, kLayerSheet + 20, true);
 
         // 最高記録のメモ（選んでいる範囲に記録があるときだけ出す）
         {
             m_record      = m_ui->Paper(m_layout.Spec("recordMemo"));
-            m_recordTitle     = m_ui->Text(L"", hlslpp::float2(0.0f, -62.0f), 0.62f, UI::kSealRedColor, kLayerMenu + 1, m_record);
+            m_recordTitle     = m_ui->Text("", hlslpp::float2(0.0f, -62.0f), 0.62f, UI::kSealRedColor, kLayerMenu + 1, m_record);
             const float rows[] = {-18.0f, 16.0f, 50.0f, 84.0f};
             for(size_t i = 0; i < std::size(rows); ++i) {
                 const bool versus = i == std::size(rows) - 1;
-                m_recordLines.push_back(m_ui->Text(L"", hlslpp::float2(-84.0f, rows[i]), versus ? 0.5f : 0.55f, versus ? UI::kFadedInkColor : UI::kInkColor,
+                m_recordLines.push_back(m_ui->Text("", hlslpp::float2(-84.0f, rows[i]), versus ? 0.5f : 0.55f, versus ? UI::kFadedInkColor : UI::kInkColor,
                                                    kLayerMenu + 1, m_record, false));
             }
             // 最初は画面の外に置いておき、記録があれば滑り込ませる
@@ -90,7 +90,7 @@ namespace ChronoSort::Scene {
     //----------------------------------------------------------------------------
     //! メニューのメモ紙を1枚作ります。
     //----------------------------------------------------------------------------
-    Tsukino::ECS::Entity TitleScene::CreateMenuNote(const std::wstring& label, const std::wstring& note, const std::string& layout, float delay,
+    Tsukino::ECS::Entity TitleScene::CreateMenuNote(const std::string& label, const std::string& note, const std::string& layout, float delay,
                                                     const char* fastener) {
         const bool          hasNote = !note.empty();
         const UI::PaperSpec spec    = m_layout.Spec(layout);
@@ -219,7 +219,7 @@ namespace ChronoSort::Scene {
         m_ui->Text(Util::Text("versus.level"), hlslpp::float2(-200.0f, 10.0f), 0.62f, UI::kFadedInkColor, layer, m_sheet, false);
 
         // 札は少しずつ傾けて、手で置いたように並べる（開いたときは今の選択を弾ませて見せる）
-        auto tag = [&](Tsukino::ECS::Entity group, const std::wstring& text, float x, float y, int value, bool selected) {
+        auto tag = [&](Tsukino::ECS::Entity group, const std::string& text, float x, float y, int value, bool selected) {
             UI::ChoiceSpec spec;
             spec.paper              = m_layout.Spec("versusTag");
             spec.paper.center       = hlslpp::float2(x, y + m_ui->Jitter() * 6.0f);
@@ -234,13 +234,13 @@ namespace ChronoSort::Scene {
         m_countGroup = UI::ChoiceGroup(*m_ui);
         m_levelGroup = UI::ChoiceGroup(*m_ui);
         for(int i = 0; i < 3; ++i) {
-            tag(m_countGroup, Util::Format("versus.people", {std::to_wstring(i + 1)}), -150.0f + 150.0f * static_cast<float>(i), -55.0f, i + 1, i + 1 == m_cpuCount);
+            tag(m_countGroup, Util::Format("versus.people", {std::to_string(i + 1)}), -150.0f + 150.0f * static_cast<float>(i), -55.0f, i + 1, i + 1 == m_cpuCount);
         }
         for(int i = 0; i < 3; ++i) {
             tag(m_levelGroup, Util::Text(kLevelKeys[i]), -150.0f + 150.0f * static_cast<float>(i), 60.0f, i, i == static_cast<int>(m_cpuLevel));
         }
 
-        auto button = [&](const char* name, const std::wstring& text) {
+        auto button = [&](const char* name, const std::string& text) {
             UI::PaperSpec spec = m_layout.Spec(name);
             spec.sortOrder     = layer + 1;
             spec.parent        = m_sheet;
@@ -276,13 +276,13 @@ namespace ChronoSort::Scene {
         // 置き場所・傾きは Data/UI/Title.json（高さも傾きもわざと揃えない）
         using Rules::CardDifficulty;
         using Rules::CardRange;
-        auto range = [](CardRange r, const char* layout, const std::wstring& note) {
+        auto range = [](CardRange r, const char* layout, const std::string& note) {
             return TabSpec{static_cast<int>(r), layout, Rules::RangeName(r), note};
         };
         auto difficulty = [](CardDifficulty d, const char* layout) {
-            return TabSpec{static_cast<int>(d), layout, Rules::DifficultyName(d), L""};
+            return TabSpec{static_cast<int>(d), layout, Rules::DifficultyName(d), ""};
         };
-        CreateTabRow(m_rangeRow, {range(CardRange::Japan, "rangeJapan", L""), range(CardRange::World, "rangeWorld", L""), range(CardRange::All, "rangeAll", Util::Text("title.rangeAllNote"))},
+        CreateTabRow(m_rangeRow, {range(CardRange::Japan, "rangeJapan", ""), range(CardRange::World, "rangeWorld", ""), range(CardRange::All, "rangeAll", Util::Text("title.rangeAllNote"))},
                      static_cast<int>(m_range), 0.78f, "rangeRibbon", 0.45f);
         CreateTabRow(m_difficultyRow,
                      {difficulty(CardDifficulty::Easy, "difficultyEasy"), difficulty(CardDifficulty::Normal, "difficultyNormal"),
@@ -374,10 +374,10 @@ namespace ChronoSort::Scene {
         const bool              show   = record.HasAny() || save.versusWins > 0;
 
         m_ui->SetText(m_recordTitle, Util::Format("title.record", {Rules::ProblemSetName(m_range, m_difficulty)}));
-        m_ui->SetText(m_recordLines[0], Util::Format("title.bestScore", {std::to_wstring(record.bestScore)}));
-        m_ui->SetText(m_recordLines[1], Util::Format("title.bestPlaced", {std::to_wstring(record.bestPlaced)}));
-        m_ui->SetText(m_recordLines[2], Util::Format("title.bestStreak", {std::to_wstring(record.bestStreak)}));
-        m_ui->SetText(m_recordLines[3], Util::Format("title.versusWins", {std::to_wstring(save.versusWins)}));
+        m_ui->SetText(m_recordLines[0], Util::Format("title.bestScore", {std::to_string(record.bestScore)}));
+        m_ui->SetText(m_recordLines[1], Util::Format("title.bestPlaced", {std::to_string(record.bestPlaced)}));
+        m_ui->SetText(m_recordLines[2], Util::Format("title.bestStreak", {std::to_string(record.bestStreak)}));
+        m_ui->SetText(m_recordLines[3], Util::Format("title.versusWins", {std::to_string(save.versusWins)}));
 
         if(show && !m_recordShown) {
             m_ui->SlideIn(m_record, hlslpp::float2(320.0f, 0.0f), slideDelay);

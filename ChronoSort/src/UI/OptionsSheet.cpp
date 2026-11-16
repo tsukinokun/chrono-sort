@@ -81,7 +81,7 @@ namespace ChronoSort::UI {
     //----------------------------------------------------------------------------
     //! スライダーを1本作ります。
     //----------------------------------------------------------------------------
-    void OptionsSheet::AddSlider(const std::wstring& label, const std::string& row, float* value, bool preview) {
+    void OptionsSheet::AddSlider(const std::string& label, const std::string& row, float* value, bool preview) {
         Tsukino::ECS::Registry& registry = m_scene.GetRegistry();
         const int               layer    = m_sortOrder + 1;
         const float             y        = float(m_layout.Spec(row).center.y);
@@ -118,7 +118,7 @@ namespace ChronoSort::UI {
         knob.parent    = track;
         slider.knob    = m_ui.Paper(knob);
 
-        slider.text = m_ui.Text(std::to_wstring(static_cast<int>(std::lround(*value * 100.0f))), hlslpp::float2(kTrackWidth + 44.0f, 0.0f), 0.5f, kFadedInkColor,
+        slider.text = m_ui.Text(std::to_string(static_cast<int>(std::lround(*value * 100.0f))), hlslpp::float2(kTrackWidth + 44.0f, 0.0f), 0.5f, kFadedInkColor,
                                 layer, track);
         m_sliders.push_back(slider);
     }
@@ -126,8 +126,8 @@ namespace ChronoSort::UI {
     //----------------------------------------------------------------------------
     //! 札2枚の切り替えを1つ作ります。
     //----------------------------------------------------------------------------
-    void OptionsSheet::AddToggle(const std::wstring& label, const std::string& row, const std::pair<std::wstring, bool>& first,
-                                 const std::pair<std::wstring, bool>& second, bool* value) {
+    void OptionsSheet::AddToggle(const std::string& label, const std::string& row, const std::pair<std::string, bool>& first,
+                                 const std::pair<std::string, bool>& second, bool* value) {
         const int   layer = m_sortOrder + 1;
         const float y     = float(m_layout.Spec(row).center.y);
         m_ui.Text(label, hlslpp::float2(kLabelX, y), 0.62f, kFadedInkColor, layer, m_sheet, false);
@@ -136,7 +136,7 @@ namespace ChronoSort::UI {
         toggle.value = value;
         toggle.group = ChoiceGroup(m_ui);
 
-        const std::pair<std::wstring, bool> choices[] = {first, second};
+        const std::pair<std::string, bool> choices[] = {first, second};
         for(int i = 0; i < 2; ++i) {
             ChoiceSpec spec;
             spec.paper              = m_layout.Spec("toggleTag");
@@ -154,7 +154,7 @@ namespace ChronoSort::UI {
     //----------------------------------------------------------------------------
     //! 画質の選択を作ります。
     //----------------------------------------------------------------------------
-    void OptionsSheet::AddQualityChoice(const std::wstring& label, const std::string& row, int* value) {
+    void OptionsSheet::AddQualityChoice(const std::string& label, const std::string& row, int* value) {
         const int   layer = m_sortOrder + 1;
         const float y     = float(m_layout.Spec(row).center.y);
         m_ui.Text(label, hlslpp::float2(kLabelX, y), 0.62f, kFadedInkColor, layer, m_sheet, false);
@@ -165,7 +165,7 @@ namespace ChronoSort::UI {
 
         const PaperSpec tag      = m_layout.Spec("qualityTag");
         const float     interval = float(tag.size.x) + 10.0f;
-        const std::pair<std::wstring, Game::GraphicsQualityChoice> choices[] = {
+        const std::pair<std::string, Game::GraphicsQualityChoice> choices[] = {
             {Util::Text("options.qualityAuto"), Game::GraphicsQualityChoice::Auto},
             {Util::Text("options.qualityHigh"), Game::GraphicsQualityChoice::High},
             {Util::Text("options.qualityMedium"), Game::GraphicsQualityChoice::Medium},
@@ -191,7 +191,7 @@ namespace ChronoSort::UI {
     //----------------------------------------------------------------------------
     //! 言語の選択を作ります。
     //----------------------------------------------------------------------------
-    void OptionsSheet::AddLanguageChoice(const std::wstring& label, const std::string& row) {
+    void OptionsSheet::AddLanguageChoice(const std::string& label, const std::string& row) {
         const int   layer = m_sortOrder + 1;
         const float y     = float(m_layout.Spec(row).center.y);
         m_ui.Text(label, hlslpp::float2(kLabelX, y), 0.62f, kFadedInkColor, layer, m_sheet, false);
@@ -205,9 +205,9 @@ namespace ChronoSort::UI {
 
         m_languageGroup = ChoiceGroup(m_ui);
         // 札の文字は、読めない言語のときでも自分の言語を見つけられるよう、その言語自身の書き方にする
-        const std::pair<const wchar_t*, Util::Language> choices[] = {
-            {L"日本語", Util::Language::Japanese},
-            {L"English", Util::Language::English},
+        const std::pair<const char*, Util::Language> choices[] = {
+            {"日本語", Util::Language::Japanese},
+            {"English", Util::Language::English},
         };
         const PaperSpec tag     = m_layout.Spec("languageTag");
         const int       current = static_cast<int>(Util::LanguageFromCode(Game::Services().Settings().language));
@@ -270,7 +270,7 @@ namespace ChronoSort::UI {
             }
             if(input.changed) {
                 *slider.value = input.value;
-                m_ui.SetText(slider.text, std::to_wstring(static_cast<int>(std::lround(input.value * 100.0f))));
+                m_ui.SetText(slider.text, std::to_string(static_cast<int>(std::lround(input.value * 100.0f))));
                 Game::Services().ApplyOptions();
                 if(slider.preview && m_previewTimer <= 0.0f) {
                     Game::Services().Sounds().Play("ui.preview");
