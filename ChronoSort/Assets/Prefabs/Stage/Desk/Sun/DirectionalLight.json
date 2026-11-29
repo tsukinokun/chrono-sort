@@ -11,6 +11,11 @@
             "z": 0.78
         },
         "intensity": 2.0,
-        "castShadow": true
+        "castShadow": true,
+        "shadow": {
+            "distance": 1400.0,
+            "splitStart": 400.0,
+            "splitLambda": 0.88
+        }
     }
 }

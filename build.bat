@@ -5,7 +5,7 @@ rem   build.bat            … Debug をビルド
 rem   build.bat Release    … Release をビルド
 rem
 rem 成功時の出力は 0 行、失敗時はエラー行だけになる。
-rem MSBuild の探し方はエンジンの build.bat と同じ（理由はそちらのコメント参照）。
+rem MSBuild の探し方はエンジンの Tools\premake\find-msbuild.cmd にまとめてある（エンジンの build.bat も同じものを呼ぶ）。
 rem ---------------------------------------------------------------------------
 setlocal
 
@@ -16,11 +16,7 @@ set "ROOT=%~dp0"
 set "SLN=%ROOT%.build\ChronoSort.sln"
 set "PREMAKE=%ROOT%External\TsukinoEngine\vendor\premake5.exe"
 
-set "MSBUILD="
-set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
-if exist "%VSWHERE%" call :find_vs2022
-if not defined MSBUILD if exist "%VSWHERE%" call :find_latest
-if not defined MSBUILD set "MSBUILD=C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe"
+call "%ROOT%External\TsukinoEngine\Tools\premake\find-msbuild.cmd"
 
 if not exist "%MSBUILD%" (
     echo build.bat: MSBuild not found. Install Visual Studio 2022 with the "Desktop development with C++" workload.
@@ -50,14 +46,3 @@ if not exist "%ROOT%.build\packages" if not exist "%ROOT%packages" (
 "%MSBUILD%" "%SLN%" /p:Configuration=%CONFIG% /p:Platform=x64 /m /nologo /v:q /clp:"ErrorsOnly;NoSummary"
 exit /b %ERRORLEVEL%
 
-:find_vs2022
-for /f "usebackq tokens=*" %%i in (`^""%VSWHERE%" -version "[17.0,18.0)" -products * -requires Microsoft.Component.MSBuild -property installationPath^"`) do (
-    if exist "%%i\MSBuild\Current\Bin\MSBuild.exe" set "MSBUILD=%%i\MSBuild\Current\Bin\MSBuild.exe"
-)
-goto :eof
-
-:find_latest
-for /f "usebackq tokens=*" %%i in (`^""%VSWHERE%" -latest -products * -requires Microsoft.Component.MSBuild -property installationPath^"`) do (
-    if exist "%%i\MSBuild\Current\Bin\MSBuild.exe" set "MSBUILD=%%i\MSBuild\Current\Bin\MSBuild.exe"
-)
-goto :eof
