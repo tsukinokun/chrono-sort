@@ -35,13 +35,14 @@ TsukinoEngine（C++20 / DX11 / EnTT）上で、3D の卓にカードを置いて
 | `Game/Options` | 設定（音量3本・演出の速さ・画面の揺れ・画質・表示言語）の読み書き。`Saves/Options.json`。スライダーの位置は2乗して音量にする（`VolumeGain`） |
 | `Game/SaveData` | 記録を `Saves/ChronoSort.json` に保存（あとから足した項目は `LoadOptional` で読み、古い記録も読めるようにする。`tutorialMatches` は遊び方の説明つきで正しく置けた対局の数）。`GameServices::Save()` の1つをタイトルと対局の終わりが書き換え、`StoreSave()` で保存する（それぞれが読み書きしない） |
 
-### 表示言語（日本語・英語）
+### 表示言語（日本語・英語・中国語（簡体字））
 
-- 画面の文字列はコードに直書きせず、`Data/Text/ja.json` と `en.json` にキーで置いて `Util::Text("キー")` で引く。数を埋める文は `Util::Format("キー", {…})` を使う（`{0}` `{1}` を置き換える。語順が言語で変わるため）。キーを足したら両方の表に入れる（自己テストがキーの揃いを確かめる）。
+- 画面の文字列はコードに直書きせず、`Data/Text/ja.json`・`en.json`・`zh.json` にキーで置いて `Util::Text("キー")` で引く。数を埋める文は `Util::Format("キー", {…})` を使う（`{0}` `{1}` を置き換える。語順が言語で変わるため）。キーを足したらすべての表に入れる（自己テストがキーの揃いを確かめる）。
 - プレイヤー名（`player.you`・`cpu.*`）はキーのまま `Rules::Player::name` に入り、画面で `Util::Text` を通す。
-- カードの訳は `Data/Text/Cards/en.json`（id ごとの題名と説明文）。分類は `category.<日本語の分類>` で引き、年号は西暦の値から作る。`Rules::LoadAllCards()` が読むときに今の言語へ差し替える。英文は ASCII と Latin-1 の字だけで書く（フォントにフォールバックが無いため。自己テストで確かめる）。
-- カード面は言語ごとに焼く。英語は `Textures/Cards/en/` に置く（`bake_cards.py --lang en` が日本語の面の文字の欄だけを描き直す）。読込画面は今の言語の面だけを読む（`AssetPaths::CardFaceDir()`）。
-- 言語はタイトルの設定でだけ変えられる（対局中の一時停止の設定では注記だけを出す）。変えると表を読み直し、読込画面を通ってタイトルを作り直す（`Router::ReloadTitle`）。初めて英語にしたときだけ、英語の面の取り込みに時間がかかる。
+- カードの訳は `Data/Text/Cards/<言語>.json`（id ごとの題名と説明文）。分類は `category.<日本語の分類>` で引き、年号は西暦の値から作る。`Rules::LoadAllCards()` が読むときに今の言語へ差し替える。英文は ASCII と Latin-1 の字だけで書く（フォントにフォールバックが無いため）。中国語には かな を混ぜない（訳し残しを見つけるため）。どちらも自己テストで確かめる。その言語の版で出さないカードは、カードの表に `"hidden": true` と書く（`Rules::LoadAllCards()` が外し、`bake_cards.py` も面を焼かない）。中国語の版では「六四事件」「文化大革命」「清朝收复台湾」「中华民国成立」を外している。
+- カード面は言語ごとに焼く。`Textures/Cards/<言語>/` に置く（`bake_cards.py --lang en|zh` が日本語の面の文字の欄だけを描き直す）。中国語は Noto Serif CJK SC で焼く（`Tools/art/fonts/` に置く。gitignore。notofonts/noto-cjk の `Serif/OTF/SimplifiedChinese/` の SemiBold と Bold）。字が小さくなる題名は `LANG_TITLE_BREAKS` で折り返す位置を決める。読込画面は今の言語の面だけを読む（`AssetPaths::CardFaceDir()`）。
+- 言語はタイトルの設定でだけ変えられる（対局中の一時停止の設定では注記だけを出す）。変えると表を読み直し、読込画面を通ってタイトルを作り直す（`Router::ReloadTitle`）。初めてその言語にしたときだけ、その言語の面の取り込みに時間がかかる。
+- 画面のフォントは、中国語のときだけ Noto Sans CJK SC（`Assets/Fonts/SC.dfont`、同梱）に差し替える。同梱するのは使う字だけに減らしたもの（`NotoSansCJKsc-Subset.otf`、約4MB。GB2312 の全字と中国語の訳に出てくる字）。中国語の訳を書き足したら `python Tools/art/subset_font.py` を流し直す（元のフォントは `Tools/art/fonts/` に置く。要 fontTools）。日中で共通する字を中国の字形で描くため。差し替えは `Game::ApplyLanguageFont` が読込画面の始めに、エンジンの `builtinAssets->fonts.defaultFont` を書き換えて行う。
 
 ### 起動と読み込み
 
@@ -98,7 +99,7 @@ bin\Debug\ChronoSort.exe          タイトルから
 bin\Debug\ChronoSort.exe solo     ソロの対局画面から直接（確認用）
 bin\Debug\ChronoSort.exe versus   CPU 2人との対戦から直接（確認用）
 bin\Debug\ChronoSort.exe solo japan   出題を日本史に絞る（world で世界史。versus にも付けられる）
-bin\Debug\ChronoSort.exe solo lang=en  英語で起動する（lang=ja で日本語。保存した設定より優先する）
+bin\Debug\ChronoSort.exe solo lang=en  英語で起動する（lang=zh で中国語、lang=ja で日本語。保存した設定より優先する）
 bin\Release\ChronoSort.exe solo warp  GPU を使わず WARP（ソフトウェア描画）で動かす（GPU が無い環境の確認用）
 bin\Release\ChronoSort.exe solo warp quality=high  「自動」の画質を指定の段階（high / medium / low / minimum）から始める
 ```
@@ -129,7 +130,7 @@ python Tools/art/card_list.py         デッキ JSON（年号・検索語）を�
 python Tools/art/fetch_art.py         Commons から絵を取得し Credits.json に出典を記録（--only id1,id2 で取り直し）
 python Tools/art/contact_sheet.py X   取得した絵の一覧を X に出して目で確かめる。外れは card_list.py の file で差し替え
 python Tools/art/bake_cards.py        カード面を焼き直す
-python Tools/art/bake_cards.py --lang en  英語のカード面を Cards/en/ に作る（日本語の面の文字の欄を描き直す）
+python Tools/art/bake_cards.py --lang en  英語のカード面を Cards/en/ に作る（日本語の面の文字の欄を描き直す。zh で中国語）
 python Tools/art/fetch_portraits.py   CPU の名札の肖像
 python Tools/audio/synth_sfx.py       効果音を合成
 python Tools/audio/fetch_bgm.py       BGM（PD/CC0 の演奏）を取得して mp3 に（ffmpeg が要る）

@@ -32,6 +32,7 @@ namespace ChronoSort::Util::AssetPaths {
     inline constexpr const char* kMarkerMaterial       = "ChronoSort/Assets/Textures/Board/marker.tmat";
     inline constexpr const char* kMarkerWarnMaterial   = "ChronoSort/Assets/Textures/Board/marker_warning.tmat";
     inline constexpr const char* kCredits              = "ChronoSort/Assets/Data/Credits.json";    // 出典の一覧
+    inline constexpr const char* kChineseFont          = "ChronoSort/Assets/Fonts/SC.dfont";        // 中国語（簡体字）の画面のフォント
 
     //! 今の言語の画面 UI の画像のフォルダを返します（日本語は Textures/UI/、ほかの言語は Textures/UI/<言語>/）。
     //! 字を焼き込んだ画像（題字・判定の印）だけが言語のフォルダにあります。
@@ -119,7 +120,7 @@ namespace ChronoSort::Util::AssetPaths {
     }
 
     //! 言語の文字列の表のパスを返します。
-    //! @param  [in] code 言語のコード（"ja" / "en"）。
+    //! @param  [in] code 言語のコード（"ja" / "en" / "zh"）。
     //! @return パス。
     inline std::string TextTable(const std::string& code) {
         return std::string(kRoot) + "Data/Text/" + code + ".json";

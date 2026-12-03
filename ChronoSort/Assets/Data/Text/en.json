@@ -145,7 +145,7 @@
     "credits.made": "Production",
     "credits.engine": "Game engine  TsukinoEngine",
     "credits.rules": "Rules  Based on the classic game of putting events in order",
-    "credits.fonts": "Fonts  Noto Sans CJK JP / Noto Serif JP (SIL Open Font License 1.1)",
+    "credits.fonts": "Fonts  Noto Sans CJK / Noto Serif JP / Noto Serif CJK SC (SIL Open Font License 1.1)",
     "credits.sfx": "Sound effects  Synthesized in code for this game",
     "credits.yearsNote": "Dates follow common textbook conventions",
     "credits.music": "Music",

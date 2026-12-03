@@ -16,8 +16,9 @@ namespace ChronoSort::Util {
     //! Wikipedia の検索の URL を作ります（記事名の分からない言語版で、出来事名から記事を探す）。
     //! @param  [in] words    検索語（UTF-8）。
     //! @param  [in] language 言語版のコード（"en" など）。
+    //! @param  [in] variant  表記（"zh-cn" など。中国語版で簡体字にする。空なら付けない）。
     //! @return 検索の URL。
-    std::string WikipediaSearchUrl(const std::string& words, const std::string& language);
+    std::string WikipediaSearchUrl(const std::string& words, const std::string& language, const std::string& variant = "");
 
     //! URL を既定のブラウザで開きます。開けなければ警告のログを出します。
     //! @param  [in] url URL。

@@ -4,6 +4,8 @@
 //----------------------------------------------------------------------------
 #include <ChronoSort/Scene/LoadingScene.hpp>
 
+#include <ChronoSort/Game/LanguageFont.hpp>
+
 #include <ChronoSort/ECS/SystemSetup.hpp>
 #include <ChronoSort/Game/AssetManifest.hpp>
 #include <ChronoSort/Game/FrameMonitor.hpp>
@@ -57,6 +59,8 @@ namespace ChronoSort::Scene {
         Tsukino::ECS::Registry& registry = m_scene.GetRegistry();
         auto*                   context  = registry.GetContext<Tsukino::EngineIntegration::EngineContext*>();
         context->renderer->SetClearColor(0.12f, 0.08f, 0.06f, 1.0f);
+        // 言語は起動時とタイトルで選び直したときに決まり、どちらもこの画面を通るので、ここで画面のフォントを合わせる
+        Game::ApplyLanguageFont(*context);
 
         ECS::AddUIOnlySystems(m_scene);
         // 画面 UI のカメラだけのステージ

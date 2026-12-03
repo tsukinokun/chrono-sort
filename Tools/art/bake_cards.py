@@ -10,6 +10,8 @@
     python Tools/art/bake_cards.py --lang en [--only a,b]
                                                   日本語の面の文字の欄を英語で描き直し、Cards/en/ に置く
                                                   （訳は Data/Text/en.json と Data/Text/Cards/en.json）
+    python Tools/art/bake_cards.py --lang zh      中国語（簡体字）。題名は日本語と同じ折り返しで、
+                                                  Noto Serif CJK SC（Tools/art/fonts/、CJK_FONTS を参照）で描く
 
 入力:
     ChronoSort/Assets/Data/Decks/*.json
@@ -149,11 +151,11 @@ def break_score(text, i):
         score += 2.0    # 助詞や区切りの記号の後は、切れ目として読みやすい
     if after in "のがをにへとで":
         score -= 4.0    # 助詞を行頭に残さない
-    if after in "・ー、』」）＝" or before in "『「（＝":
-        score -= 6.0    # 記号・長音・「＝」を行頭に、括弧の始まりや「＝」を行末に残さない
+    if after in "・ー、』」）＝》，。·" or before in "『「（＝《":
+        score -= 6.0    # 記号・長音・「＝」を行頭に、括弧の始まりや「＝」を行末に残さない（中国語の《》も同じ）
     if after == "号" or (before.isdigit() and ka == "kanji") or (after.isdigit() and kb == "katakana"):
         score -= 6.0    # 「メイフラワー号」「チャールズ1世」「18日」のように、名前や数に付く番号・「号」・助数詞を離さない
-    if text[:i].count("『") > text[:i].count("』") or text[:i].count("「") > text[:i].count("」"):
+    if any(text[:i].count(o) > text[:i].count(c) for o, c in ("『』", "「」", "《》")):
         score -= 6.0    # 書名や台詞の括弧の中では切らない
     if kb != ka:
         score += 2.0    # 字の種類が変わる所（カタカナの名前と漢字の間など）
@@ -397,6 +399,57 @@ def fit_latin(draw, text, box, max_size, min_size=16, face=None):
     return [text], face(min_size)
 
 
+# 漢字の言語は、その言語の字形のフォントで描く（日本語の Noto Serif JP には簡体字が無く、共通の字も字形が違う）。
+# Noto Serif CJK SC は OFL。notofonts/noto-cjk の Serif/OTF/SimplifiedChinese/ から Tools/art/fonts/ に置く（gitignore）。
+# 分類の小さな字の Noto Sans CJK SC も、字を減らす前の元のフォント（Tools/art/fonts/、subset_font.py を参照）を使う
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+CJK_FONTS = {
+    "zh": {
+        "serif": {"SemiBold": FONT_DIR / "NotoSerifCJKsc-SemiBold.otf", "Bold": FONT_DIR / "NotoSerifCJKsc-Bold.otf"},
+        "sans": FONT_DIR / "NotoSansCJKsc-Regular.otf",
+    },
+}
+
+
+# 訳した題名の折り返す位置（"|" の所で切る）。1行に詰めると字が小さくなりすぎる題名だけ
+LANG_TITLE_BREAKS = {
+    "zh": {
+        "chishima_karafuto": "《库页岛千岛群岛|交换条约》",
+        "hizakurige": "《东海道徒步旅行记》|刊行",
+        "inca_fall": "印加皇帝|阿塔瓦尔帕被处死",
+        "kitasato_hashofu": "北里柴三郎|纯培养破伤风菌",
+        "koshien_taikai": "全国中等学校|棒球大会开幕",
+        "lewis_clark": "刘易斯与克拉克|远征队出发",
+        "marconi": "马可尼|跨大西洋无线电通信",
+        "shirakawago": "白川乡·五箇山|列入世界遗产",
+        "tamuramaro": "坂上田村麻吕|任征夷大将军",
+        "vesuvius": "维苏威火山喷发|与庞贝湮没",
+    },
+}
+
+
+def use_language_fonts(lang):
+    """lang が漢字の言語なら、serif と font をその言語のフォントに差し替える（このスクリプトの実行中だけ）。"""
+    global serif, font
+    fonts = CJK_FONTS.get(lang)
+    if fonts is None:
+        return False
+    for path in list(fonts["serif"].values()) + [fonts["sans"]]:
+        if not path.exists():
+            raise SystemExit(f"font not found: {path}（notofonts/noto-cjk から取ってくる）")
+
+    @functools.lru_cache(maxsize=None)
+    def cjk_serif(size, weight="SemiBold"):
+        return ImageFont.truetype(str(fonts["serif"].get(weight, fonts["serif"]["SemiBold"])), size)
+
+    @functools.lru_cache(maxsize=None)
+    def cjk_font(size):
+        return ImageFont.truetype(str(fonts["sans"]), size)
+
+    serif, font = cjk_serif, cjk_font
+    return True
+
+
 def load_language(lang):
     """言語の文字列の表とカードの訳を読む。"""
     table = json.loads((TEXT_DIR / f"{lang}.json").read_text(encoding="utf-8"))
@@ -409,8 +462,10 @@ def year_label(table, year):
     return table[key].replace("{0}", str(abs(year)))
 
 
-def relabel_face(card, text, table, reveal, source, dest):
-    """日本語の面 source の文字の欄を、訳 text で描き直して dest に保存する。"""
+def relabel_face(card, text, table, reveal, source, dest, cjk=False):
+    """日本語の面 source の文字の欄を、訳 text で描き直して dest に保存する。
+    cjk なら、題名と年号は日本語と同じ fit_text（空白の無い文の折り返し）で収める。"""
+    fit = fit_text if cjk else fit_latin
     face = Image.open(source).convert("RGBA")
     # 減色した面の羊皮紙の色は PARCHMENT から少しずれるので、題名の欄でいちばん多い色を地の色として使う
     scale = SAVE_SIZE[0] / W
@@ -422,7 +477,7 @@ def relabel_face(card, text, table, reveal, source, dest):
 
     # 出来事名の欄（羊皮紙の無地なので、無地で塗ってから描く）
     draw.rectangle(TITLE_BOX, fill=paper)
-    lines, f = fit_latin(draw, text["title"], TITLE_BOX, 52)
+    lines, f = fit(draw, text.get("breaks", text["title"]), TITLE_BOX, 56 if cjk else 52)
     draw_centered(draw, lines, f, TITLE_BOX, INK + (255,))
 
     # 年号の札（下の羊皮紙ごと塗り直して、同じ形の札を描く）
@@ -430,7 +485,7 @@ def relabel_face(card, text, table, reveal, source, dest):
     draw.rectangle((92, 640, 420, 728), fill=paper)
     draw.rounded_rectangle(YEAR_BOX, 14, fill=(FRAME if reveal else (205, 190, 160)) + (255,), outline=GOLD + (255,), width=3)
     label = year_label(table, card["year"]) if reveal else "????"
-    lines, f = fit_latin(draw, label, (YEAR_BOX[0] + 12, YEAR_BOX[1], YEAR_BOX[2] - 12, YEAR_BOX[3]), 50, face=lambda n: serif(n, "Bold"))
+    lines, f = fit(draw, label, (YEAR_BOX[0] + 12, YEAR_BOX[1], YEAR_BOX[2] - 12, YEAR_BOX[3]), 50, face=lambda n: serif(n, "Bold"))
     draw_centered(draw, lines, f, YEAR_BOX, ((250, 226, 160) if reveal else FRAME) + (255,))
 
     # 地域の札（同じ多角形で覆い、札の幅に入る大きさで書く）
@@ -456,6 +511,7 @@ def relabel_face(card, text, table, reveal, source, dest):
 
 def bake_language(lang, only):
     table, cards = load_language(lang)
+    cjk = use_language_fonts(lang)
     out_dir = OUT_DIR / lang
     out_dir.mkdir(parents=True, exist_ok=True)
     count = 0
@@ -469,9 +525,15 @@ def bake_language(lang, only):
             if text is None:
                 missing.append(card["id"])
                 continue
+            if text.get("hidden"):
+                continue    # その言語の版では出さないカード（面は要らない）
+            breaks = LANG_TITLE_BREAKS.get(lang, {}).get(card["id"])
+            if breaks:
+                assert breaks.replace("|", "") == text["title"], card["id"]
+                text = dict(text, breaks=breaks)
             for face, reveal in (("front", False), ("back", True)):
                 name = f"{card['id']}_{face}"
-                relabel_face(card, text, table, reveal, OUT_DIR / f"{name}.png", out_dir / f"{name}.png")
+                relabel_face(card, text, table, reveal, OUT_DIR / f"{name}.png", out_dir / f"{name}.png", cjk)
                 write_tmat(out_dir / f"{name}.tmat", f"{ASSET_PREFIX}/Cards/{lang}/{name}.png")
             count += 1
     if missing:

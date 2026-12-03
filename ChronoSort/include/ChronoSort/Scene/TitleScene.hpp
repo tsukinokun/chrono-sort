@@ -49,8 +49,10 @@ namespace ChronoSort::Scene {
         //! @param  [in] layout   置き方の名前（Data/UI/Title.json）。
         //! @param  [in] delay    滑り込む遅れ（秒）。
         //! @param  [in] fastener 留め具（"pin.png" か "tape.png"）。
+        //! @param  [in] icon     見出しの左に添える印の置き方（Title.json の名前。nullptr なら添えない）。
         //! @return 作成した紙片。
-        Tsukino::ECS::Entity CreateMenuNote(const std::string& label, const std::string& note, const std::string& layout, float delay, const char* fastener);
+        Tsukino::ECS::Entity CreateMenuNote(const std::string& label, const std::string& note, const std::string& layout, float delay, const char* fastener,
+                                            const char* icon = nullptr);
 
         //! CPU 対戦の設定の紙を開きます。
         void OpenVersusSheet();

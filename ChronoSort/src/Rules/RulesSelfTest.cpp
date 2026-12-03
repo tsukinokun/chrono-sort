@@ -17,6 +17,7 @@
 #include <Tsukino/Core/Log.hpp>
 
 #include <algorithm>
+#include <map>
 #include <optional>
 #include <random>
 #include <string>
@@ -248,35 +249,53 @@ namespace ChronoSort::Rules {
         }
 
         //----------------------------------------------------------------------------
-        //! 文字列の表とカードの訳を確かめます。
+        //! かな（ひらがな・カタカナ）を含むかを返します（中国語の訳に日本語が残っていないかを見る）。
+        //! @param  [in] text 文字列（UTF-8）。
+        //! @return かなを含めば true。
+        //----------------------------------------------------------------------------
+        bool HasKana(const std::string& text) {
+            for(size_t index = 0; index < text.size();) {
+                const char32_t c = Tsukino::Core::Utf8::DecodeNext(text, index);
+                if((c >= 0x3041 && c <= 0x30FF && c != 0x30FB) || (c >= 0x31F0 && c <= 0x31FF)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        //----------------------------------------------------------------------------
+        //! 1つの言語の文字列の表とカードの訳を確かめます。
         //! @param  [in]     allCards 全部のカード（日本語の原文）。
+        //! @param  [in]     japanese 日本語の表。
+        //! @param  [in]     language 確かめる言語。
+        //! @param  [in]     allowed  訳の文字列に使ってよい字かを返す関数。
         //! @param  [in,out] passed   すべて通ったか。
         //----------------------------------------------------------------------------
-        void TestLocalization(const std::vector<CardData>& allCards, bool& passed) {
-            const auto japanese = Util::ReadTextTable(Util::Language::Japanese);
-            const auto english  = Util::ReadTextTable(Util::Language::English);
-            const auto cards    = Util::ReadCardTable(Util::Language::English);
+        template <class Allowed>
+        void TestLanguage(const std::vector<CardData>& allCards, const std::map<std::string, std::string>& japanese, Util::Language language, Allowed allowed,
+                          bool& passed) {
+            const std::string code  = Util::LanguageCode(language);
+            const auto        table = Util::ReadTextTable(language);
+            const auto        cards = Util::ReadCardTable(language);
 
             // 表のキーが揃っていること（足りないキーはログに出す）
-            bool sameKeys = !japanese.empty() && japanese.size() == english.size();
+            bool sameKeys = !japanese.empty() && japanese.size() == table.size();
             for(const auto& [key, value] : japanese) {
-                if(english.find(key) == english.end()) {
-                    Tsukino::Core::Log::Warn("[RulesSelfTest] en.json lacks key: " + key);
+                if(table.find(key) == table.end()) {
+                    Tsukino::Core::Log::Warn("[RulesSelfTest] " + code + ".json lacks key: " + key);
                     sameKeys = false;
                 }
             }
-            for(const auto& [key, value] : english) {
+            for(const auto& [key, value] : table) {
                 if(japanese.find(key) == japanese.end()) {
                     Tsukino::Core::Log::Warn("[RulesSelfTest] ja.json lacks key: " + key);
                     sameKeys = false;
                 }
             }
-            Check(sameKeys, "text tables have the same keys", passed);
-            Check(std::all_of(english.begin(), english.end(), [](const auto& entry) { return IsLatinText(entry.second); }), "english text uses latin characters only", passed);
-            Check(std::all_of(allCards.begin(), allCards.end(), [&](const CardData& c) { return japanese.count("category." + c.category) > 0; }),
-                  "every category has a name", passed);
+            Check(sameKeys, (code + ": text tables have the same keys").c_str(), passed);
+            Check(std::all_of(table.begin(), table.end(), [&](const auto& entry) { return allowed(entry.second); }), (code + ": text uses the expected characters").c_str(), passed);
 
-            // すべてのカードに英語の題名と説明文があり、拡大した紙に収まること
+            // すべてのカードに題名と説明文があり、拡大した紙に収まること
             size_t missing = 0;
             size_t tooLong = 0;
             size_t badChar = 0;
@@ -284,24 +303,38 @@ namespace ChronoSort::Rules {
                 auto it = cards.find(card.id);
                 if(it == cards.end() || it->second.title.empty() || it->second.caption.empty()) {
                     if(++missing <= 5) {
-                        Tsukino::Core::Log::Warn("[RulesSelfTest] no english text for card: " + card.id);
+                        Tsukino::Core::Log::Warn("[RulesSelfTest] no " + code + " text for card: " + card.id);
                     }
                     continue;
                 }
                 if(Util::WrapText(std::string(it->second.caption), kCaptionCharsPerLine).size() > kCaptionMaxLines) {
                     if(++tooLong <= 5) {
-                        Tsukino::Core::Log::Warn("[RulesSelfTest] english caption too long: " + card.id);
+                        Tsukino::Core::Log::Warn("[RulesSelfTest] " + code + " caption too long: " + card.id);
                     }
                 }
-                if(!IsLatinText(it->second.title) || !IsLatinText(it->second.caption)) {
+                if(!allowed(it->second.title) || !allowed(it->second.caption)) {
                     if(++badChar <= 5) {
-                        Tsukino::Core::Log::Warn("[RulesSelfTest] english card text has a non-latin character: " + card.id);
+                        Tsukino::Core::Log::Warn("[RulesSelfTest] " + code + " card text has an unexpected character: " + card.id);
                     }
                 }
             }
-            Check(missing == 0, "every card has an english title and caption", passed);
-            Check(tooLong == 0, "every english caption fits the zoom sheet", passed);
-            Check(badChar == 0, "english card text uses latin characters only", passed);
+            Check(missing == 0, (code + ": every card has a title and caption").c_str(), passed);
+            Check(tooLong == 0, (code + ": every caption fits the zoom sheet").c_str(), passed);
+            Check(badChar == 0, (code + ": card text uses the expected characters").c_str(), passed);
+        }
+
+        //----------------------------------------------------------------------------
+        //! 文字列の表とカードの訳を確かめます。
+        //! @param  [in]     allCards 全部のカード（日本語の原文）。
+        //! @param  [in,out] passed   すべて通ったか。
+        //----------------------------------------------------------------------------
+        void TestLocalization(const std::vector<CardData>& allCards, bool& passed) {
+            const auto japanese = Util::ReadTextTable(Util::Language::Japanese);
+            Check(std::all_of(allCards.begin(), allCards.end(), [&](const CardData& c) { return japanese.count("category." + c.category) > 0; }),
+                  "every category has a name", passed);
+            // 英語はフォールバックの無いラテン文字だけで、中国語は日本語のかなが残っていないこと
+            TestLanguage(allCards, japanese, Util::Language::English, IsLatinText, passed);
+            TestLanguage(allCards, japanese, Util::Language::ChineseSimplified, [](const std::string& text) { return !HasKana(text); }, passed);
         }
 
     }    // namespace

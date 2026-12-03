@@ -20,15 +20,17 @@ namespace ChronoSort::Util {
     enum class Language : int {
         Japanese = 0,    // 日本語（原文）
         English  = 1,    // 英語
+        ChineseSimplified = 2,    // 中国語（簡体字）
     };
 
     //! カード1枚の訳です。
     struct CardText {
         std::string title;      // 出来事名（UTF-8）
         std::string caption;    // 説明文（UTF-8）
+        bool        hidden = false;    // その言語の版では出さない（表に "hidden": true と書く。販売する地域の事情に合わせる）
     };
 
-    //! 言語を保存用のコード（"ja" / "en"）に変えます。
+    //! 言語を保存用のコード（"ja" / "en" / "zh"）に変えます。
     //! @param  [in] language 言語。
     //! @return コード。
     const char* LanguageCode(Language language);

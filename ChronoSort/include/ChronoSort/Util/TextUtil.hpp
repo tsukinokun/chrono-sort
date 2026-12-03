@@ -21,8 +21,8 @@ namespace ChronoSort::Util {
     //! @param  [in] charsPerLine 1行の字数（全角）。
     //! @return 行の一覧（UTF-8）。
     inline std::vector<std::string> WrapText(std::string_view text, size_t charsPerLine) {
-        constexpr std::u32string_view kNoLineStart = U"、。，．）」』】〉》・ー？！";
-        constexpr std::u32string_view kNoLineEnd   = U"（「『【〈《";
+        constexpr std::u32string_view kNoLineStart = U"、。，．）」』】〉》・ー？！；：”’";
+        constexpr std::u32string_view kNoLineEnd   = U"（「『【〈《“‘";
         const auto isHalfWidth = [](char32_t c) { return c < 0x0250; };    // ASCII・Latin-1・ラテン文字拡張
         const auto isWordChar  = [&](char32_t c) { return isHalfWidth(c) && c != U' '; };
 

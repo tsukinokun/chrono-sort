@@ -2,6 +2,8 @@
 
     python Tools/art/make_ui.py
     python Tools/art/make_ui.py --lang en    字を焼き込んだ素材（題字・判定の印）の英語版だけを Textures/UI/en/ に作る
+    python Tools/art/make_ui.py --lang zh    同じく中国語（簡体字）版を Textures/UI/zh/ に作る
+    python Tools/art/make_ui.py --gear       設定の札の歯車（gear.png）だけを作る
 
 破れた紙片・封蝋・インク壺・しおり・朱印・ピン・テープなど。
 どれも「机の上に置かれた物」に見えるよう、薄い影と紙の質感を焼き込む。
@@ -189,6 +191,36 @@ def make_stamp(name, text, color, out_dir=None, face=None):
     img.save(out_dir / f"{name}.png")
 
 
+def make_gear():
+    """設定の札に添える歯車の印（墨で押したような、少しかすれた歯車）。"""
+    s = 128
+    k = 4    # 大きく描いてから縮め、歯の縁を滑らかにする
+    big = s * k
+    c = big / 2
+    teeth = 8
+    outer, inner, hole = big * 0.47, big * 0.36, big * 0.15
+    points = []
+    step = 2 * math.pi / teeth
+    for i in range(teeth):
+        # 歯1つを「根元・先・先・根元」の4点の台形で描く（根元は歯の間の半分ほどの幅、先は少し細く）
+        mid = i * step - math.pi / 2
+        for r, half in ((inner, 0.27), (outer, 0.17), (outer, -0.17), (inner, -0.27)):
+            angle = mid - half * step
+            points.append((c + r * math.cos(angle), c + r * math.sin(angle)))
+    alpha = Image.new("L", (big, big), 0)
+    d = ImageDraw.Draw(alpha)
+    d.polygon(points, fill=255)
+    d.ellipse((c - inner * 0.98, c - inner * 0.98, c + inner * 0.98, c + inner * 0.98), fill=255)
+    d.ellipse((c - hole, c - hole, c + hole, c + hole), fill=0)
+    alpha = alpha.resize((s, s), Image.LANCZOS)
+    # かすれ：判定の印より控えめに
+    grit = noise((s, s), 2, 90, 9).point(lambda v: 255 if v > 55 else 150)
+    alpha = ImageChops.multiply(alpha, grit.filter(ImageFilter.GaussianBlur(0.5)))
+    img = Image.new("RGBA", (s, s), INK + (0,))
+    img.putalpha(alpha.point(lambda v: v * 225 // 255))
+    img.save(OUT_DIR / "gear.png")
+
+
 def make_pin():
     s = 56
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
@@ -266,6 +298,7 @@ SYMBOL = Path("C:/Windows/Fonts/seguisym.ttf")
 
 
 def make_language(lang):
+    global serif
     out_dir = OUT_DIR / lang
     out_dir.mkdir(parents=True, exist_ok=True)
     if lang == "en":
@@ -274,6 +307,18 @@ def make_language(lang):
         mark = ImageFont.truetype(str(SYMBOL), 150) if SYMBOL.exists() else serif(140, "Black")
         make_stamp("stamp_correct", "\u2714", (196, 30, 32), out_dir, mark)
         make_stamp("stamp_wrong", "\u2716", (58, 34, 72), out_dir, mark)
+    elif lang == "zh":
+        # \u7c21\u4f53\u5b57\u306e\u660e\u671d\u306f Noto Serif CJK SC\uff08Tools/art/fonts/\u3002\u53d6\u308a\u65b9\u306f bake_cards.py \u306e CJK_FONTS \u3092\u53c2\u7167\uff09
+        fonts = Path(__file__).resolve().parent / "fonts"
+        weights = {"Medium": "SemiBold", "SemiBold": "SemiBold", "Bold": "Bold", "Black": "Bold"}
+
+        def sc_serif(size, weight="SemiBold"):
+            return ImageFont.truetype(str(fonts / f"NotoSerifCJKsc-{weights.get(weight, 'SemiBold')}.otf"), size)
+
+        serif = sc_serif
+        make_title_logo("\u6392 \u5217 \u5386 \u53f2 \u4e4b \u684c", out_dir)
+        make_stamp("stamp_correct", "\u6b63", (196, 30, 32), out_dir)
+        make_stamp("stamp_wrong", "\u8bef", (58, 34, 72), out_dir)
     print(f"wrote {lang} ui textures to {out_dir}")
 
 
@@ -298,7 +343,11 @@ def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "--lang":
         make_language(sys.argv[2])
         return
+    if sys.argv[1:] == ["--gear"]:
+        make_gear()
+        return
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    make_gear()
     make_ink_line()
     make_scrap("scrap_wide", (520, 150), 1)
     make_scrap("scrap_note", (360, 120), 2, lines=True)

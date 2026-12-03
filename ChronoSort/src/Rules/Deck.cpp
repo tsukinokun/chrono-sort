@@ -50,6 +50,11 @@ namespace ChronoSort::Rules {
         std::vector<CardData> cards;
         LoadCardsFromFile(Util::AssetPaths::Deck("japan"), cards);
         LoadCardsFromFile(Util::AssetPaths::Deck("world"), cards);
+        // 今の言語の版で出さないと決めたカードは、山札にも読み込みにも入れない
+        std::erase_if(cards, [](const CardData& card) {
+            const Util::CardText* text = Util::FindCardText(card.id);
+            return text != nullptr && text->hidden;
+        });
         return cards;
     }
 

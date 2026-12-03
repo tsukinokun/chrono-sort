@@ -208,13 +208,14 @@ namespace ChronoSort::UI {
         const std::pair<const char*, Util::Language> choices[] = {
             {"日本語", Util::Language::Japanese},
             {"English", Util::Language::English},
+            {"简体中文", Util::Language::ChineseSimplified},
         };
         const PaperSpec tag     = m_layout.Spec("languageTag");
         const int       current = static_cast<int>(Util::LanguageFromCode(Game::Services().Settings().language));
-        for(int i = 0; i < 2; ++i) {
+        for(int i = 0; i < static_cast<int>(std::size(choices)); ++i) {
             ChoiceSpec spec;
             spec.paper              = tag;
-            spec.paper.center       = hlslpp::float2(float(tag.center.x) + (float(tag.size.x) + 30.0f) * static_cast<float>(i), y + m_ui.Jitter() * 5.0f);
+            spec.paper.center       = hlslpp::float2(float(tag.center.x) + (float(tag.size.x) + 12.0f) * static_cast<float>(i), y + m_ui.Jitter() * 5.0f);
             spec.paper.angleDegrees = m_ui.Jitter() * 4.0f;
             spec.paper.sortOrder    = layer + 1;
             spec.paper.parent       = m_sheet;

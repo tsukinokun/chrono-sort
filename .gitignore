@@ -11,5 +11,6 @@ Logs/
 
 # 画像加工の作業フォルダ
 Tools/art/raw/
+Tools/art/fonts/
 Tools/audio/raw/
 Saves/

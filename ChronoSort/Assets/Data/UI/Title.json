@@ -16,6 +16,7 @@
         { "key": "difficultyHard",   "value": { "texture": "scrap_note.png", "center": { "x": 852.0,  "y": 474.0 }, "size": { "x": 150.0, "y": 58.0 },  "angle": 1.5,  "sway": 0.7, "sortOrder": 20 } },
         { "key": "difficultyRibbon", "value": { "texture": "ribbon.png",     "center": { "x": 50.0,   "y": 38.0 },  "size": { "x": 22.0,  "y": 70.0 },  "sway": 3.0, "swaySeconds": 2.6, "sortOrder": 19 } },
         { "key": "rangeRibbon", "value": { "texture": "ribbon.png",       "center": { "x": 56.0,   "y": 38.0 },  "size": { "x": 24.0,  "y": 68.0 },  "sway": 3.0, "swaySeconds": 2.4, "sortOrder": 19 } },
+        { "key": "settingsGear", "value": { "texture": "gear.png",         "center": { "x": -52.0,  "y": 2.0 },   "size": { "x": 40.0,  "y": 40.0 },  "angle": -8.0, "sway": 0.0, "bob": 0.0 } },
         { "key": "menuPin",     "value": { "texture": "pin.png",          "center": { "x": 26.0,   "y": 16.0 },  "size": { "x": 40.0,  "y": 40.0 },  "sway": 0.0, "bob": 0.0 } },
         { "key": "menuTape",    "value": { "texture": "tape.png",         "center": { "x": -30.0,  "y": 4.0 },   "size": { "x": 110.0, "y": 34.0 },  "angle": 32.0, "sway": 0.0, "bob": 0.0 } },
         { "key": "versusSheet", "value": { "texture": "scrap_result.png", "center": { "x": 840.0,  "y": 470.0 }, "size": { "x": 560.0, "y": 470.0 }, "angle": -2.0, "sway": 0.4 } },

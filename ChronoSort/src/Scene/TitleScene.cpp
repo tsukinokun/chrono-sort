@@ -66,7 +66,7 @@ namespace ChronoSort::Scene {
         m_versus   = CreateMenuNote(Util::Text("title.versus"), Util::Text("title.versusNote"), "versus", 0.85f, "tape.png");
         m_credits  = CreateMenuNote(Util::Text("title.credits"), "", "credits", 1.0f, "pin.png");
         m_quit     = CreateMenuNote(Util::Text("title.quit"), "", "quit", 1.1f, "tape.png");
-        m_settings = CreateMenuNote(Util::Text("title.options"), "", "settings", 1.05f, "pin.png");
+        m_settings = CreateMenuNote(Util::Text("title.options"), "", "settings", 1.05f, "pin.png", "settingsGear");
         m_options  = std::make_unique<UI::OptionsSheet>(m_scene, *context, kLayerSheet + 20, true);
 
         // 最高記録のメモ（選んでいる範囲に記録があるときだけ出す）
@@ -91,11 +91,20 @@ namespace ChronoSort::Scene {
     //! メニューのメモ紙を1枚作ります。
     //----------------------------------------------------------------------------
     Tsukino::ECS::Entity TitleScene::CreateMenuNote(const std::string& label, const std::string& note, const std::string& layout, float delay,
-                                                    const char* fastener) {
+                                                    const char* fastener, const char* icon) {
         const bool          hasNote = !note.empty();
         const UI::PaperSpec spec    = m_layout.Spec(layout);
         const auto          paper   = m_ui->Paper(spec);
-        m_ui->Text(label, hlslpp::float2(0.0f, hasNote ? -16.0f : 2.0f), hasNote ? 1.0f : 0.8f, UI::kInkColor, kLayerMenu + 1, paper);
+        // 印を添えるときは、見出しを印の幅の半分だけ右へずらし、印と見出しの組が紙の中ほどに来るようにする
+        float labelX = 0.0f;
+        if(icon != nullptr) {
+            UI::PaperSpec mark = m_layout.Spec(icon);
+            mark.sortOrder     = kLayerMenu + 1;
+            mark.parent        = paper;
+            m_ui->Paper(mark);
+            labelX = float(mark.size.x) * 0.5f;
+        }
+        m_ui->Text(label, hlslpp::float2(labelX, hasNote ? -16.0f : 2.0f), hasNote ? 1.0f : 0.8f, UI::kInkColor, kLayerMenu + 1, paper);
         if(hasNote) {
             m_ui->Text(note, hlslpp::float2(0.0f, 26.0f), 0.46f, UI::kFadedInkColor, kLayerMenu + 1, paper);
         }

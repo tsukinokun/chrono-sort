@@ -34,7 +34,7 @@ namespace ChronoSort::Util {
     //----------------------------------------------------------------------------
     //! Wikipedia の検索の URL を作ります。
     //----------------------------------------------------------------------------
-    std::string WikipediaSearchUrl(const std::string& words, const std::string& language) {
+    std::string WikipediaSearchUrl(const std::string& words, const std::string& language, const std::string& variant) {
         // 記事の URL の作り方（パーセント符号化）を借り、記事名の部分だけを検索語に付け替える
         const std::string article = WikipediaUrl(words);
         std::string       encoded;
@@ -42,7 +42,11 @@ namespace ChronoSort::Util {
         for(const char c : article.substr(std::string("https://ja.wikipedia.org/wiki/").size())) {
             encoded += c == '_' ? std::string("%20") : std::string(1, c);
         }
-        return "https://" + language + ".wikipedia.org/w/index.php?search=" + encoded;
+        std::string url = "https://" + language + ".wikipedia.org/w/index.php?search=" + encoded;
+        if(!variant.empty()) {
+            url += "&variant=" + variant;
+        }
+        return url;
     }
 
     //----------------------------------------------------------------------------

@@ -67,14 +67,27 @@ namespace ChronoSort::Util {
     //! 言語を保存用のコードに変えます。
     //----------------------------------------------------------------------------
     const char* LanguageCode(Language language) {
-        return language == Language::English ? "en" : "ja";
+        switch(language) {
+        case Language::English:
+            return "en";
+        case Language::ChineseSimplified:
+            return "zh";
+        default:
+            return "ja";
+        }
     }
 
     //----------------------------------------------------------------------------
     //! 保存用のコードから言語を返します。
     //----------------------------------------------------------------------------
     Language LanguageFromCode(const std::string& code) {
-        return code == "en" ? Language::English : Language::Japanese;
+        if(code == "en") {
+            return Language::English;
+        }
+        if(code == "zh") {
+            return Language::ChineseSimplified;
+        }
+        return Language::Japanese;
     }
 
     //----------------------------------------------------------------------------
@@ -117,6 +130,9 @@ namespace ChronoSort::Util {
             }
             if(auto caption = it->value.FindMember("caption"); caption != it->value.MemberEnd() && caption->value.IsString()) {
                 text.caption = caption->value.GetString();
+            }
+            if(auto hidden = it->value.FindMember("hidden"); hidden != it->value.MemberEnd() && hidden->value.IsBool()) {
+                text.hidden = hidden->value.GetBool();
             }
             table.emplace(it->name.GetString(), std::move(text));
         }

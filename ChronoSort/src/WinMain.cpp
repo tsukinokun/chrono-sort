@@ -63,10 +63,12 @@ int main(int argc, char* argv[]) {
 #endif
 
     // 表示言語を、窓より前に決める（描画の初期化に失敗したときの知らせも、その言語で出す）。
-    // 「lang=en」「lang=ja」を付けると、保存した設定より優先する（確認用。設定を閉じると保存される）
+    // 「lang=en」「lang=zh」「lang=ja」を付けると、保存した設定より優先する（確認用。設定を閉じると保存される）
     std::string languageCode = ChronoSort::Game::LoadOptions().language;
     if(argument.find("lang=en") != std::string::npos) {
         languageCode = "en";
+    } else if(argument.find("lang=zh") != std::string::npos) {
+        languageCode = "zh";
     } else if(argument.find("lang=ja") != std::string::npos) {
         languageCode = "ja";
     }

@@ -28,6 +28,7 @@
         { "key": "pauseSheet",   "value": { "texture": "scrap_square.png", "center": { "x": 800.0,  "y": 440.0 }, "size": { "x": 360.0, "y": 380.0 }, "angle": -2.5, "sway": 0.4, "sortOrder": 85 } },
         { "key": "pauseResume",  "value": { "texture": "scrap_note.png",   "center": { "x": -6.0,   "y": -38.0 }, "size": { "x": 210.0, "y": 64.0 },  "angle": 2.0,  "sortOrder": 87 } },
         { "key": "pauseOptions", "value": { "texture": "scrap_note.png",   "center": { "x": 10.0,   "y": 40.0 },  "size": { "x": 210.0, "y": 64.0 },  "angle": -3.0, "sortOrder": 87 } },
+        { "key": "pauseGear",    "value": { "texture": "gear.png",         "center": { "x": -44.0,  "y": 2.0 },   "size": { "x": 32.0,  "y": 32.0 },  "angle": 6.0,  "sway": 0.0, "bob": 0.0 } },
         { "key": "pauseTitle",   "value": { "texture": "scrap_note.png",   "center": { "x": -4.0,   "y": 118.0 }, "size": { "x": 210.0, "y": 64.0 },  "angle": 1.5,  "sortOrder": 87 } }
     ]
 }

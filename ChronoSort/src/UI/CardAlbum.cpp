@@ -298,7 +298,11 @@ namespace ChronoSort::UI {
             PaperSpec wiki = m_layout.Spec("zoomWiki");
             wiki.parent    = m_zoom;
             m_zoomWiki     = NoteButton(m_ui, wiki, Util::Text("album.wiki"), 0.56f);
-            m_zoomUrl      = Util::CurrentLanguage() == Util::Language::Japanese ? Util::WikipediaUrl(card.wiki) : Util::WikipediaSearchUrl(card.title, Util::LanguageCode(Util::CurrentLanguage()));
+            // 日本語は記事名が分かっている。ほかの言語版は記事名が違うので、訳した出来事名で検索する（中国語は簡体字で出す）
+            const Util::Language language = Util::CurrentLanguage();
+            m_zoomUrl = language == Util::Language::Japanese
+                            ? Util::WikipediaUrl(card.wiki)
+                            : Util::WikipediaSearchUrl(card.title, Util::LanguageCode(language), language == Util::Language::ChineseSimplified ? "zh-cn" : "");
         }
     }
 

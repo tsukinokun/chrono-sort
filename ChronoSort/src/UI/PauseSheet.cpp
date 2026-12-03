@@ -39,7 +39,16 @@ namespace ChronoSort::UI {
             return NoteButton(m_ui, spec, text, 0.72f);
         };
         m_resume  = button("pauseResume", Util::Text("pause.resume"));
-        m_options = button("pauseOptions", Util::Text("pause.options"));
+        // 設定の札には、見出しの左に歯車の印を添える（見出しは印の幅の半分だけ右へ）
+        {
+            PaperSpec spec = m_layout.Spec("pauseOptions");
+            spec.parent    = m_sheet;
+            PaperSpec gear = m_layout.Spec("pauseGear");
+            m_options      = NoteButton(m_ui, spec, Util::Text("pause.options"), 0.72f, hlslpp::float2(6.0f + float(gear.size.x) * 0.5f, 2.0f));
+            gear.sortOrder = spec.sortOrder + 1;
+            gear.parent    = m_options;
+            m_ui.Paper(gear);
+        }
         m_title   = button("pauseTitle", Util::Text("common.toTitle"));
     }
 
